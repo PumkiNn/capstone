@@ -9,10 +9,11 @@ def get_db_connection():
     return conn
 
 def init_db():
-    """Initializes tables for storing survey answers and ML analytics results."""
+    """Initializes tables for storing user accounts, survey answers, and ML analytics results."""
     conn = get_db_connection()
     cursor = conn.cursor()
     
+    # 1. SURVEY RESPONSES TABLE
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS survey_responses (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -22,6 +23,7 @@ def init_db():
         )
     ''')
     
+    # 2. PREDICTION RESULTS TABLE
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS prediction_results (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -37,9 +39,19 @@ def init_db():
         )
     ''')
     
+    # 3. USER ACCOUNTS TABLE (Added for Login & Security)
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    
     conn.commit()
     conn.close()
-    print("[INFO] Database initialized. Ready to process traits.")
+    print("[INFO] Database initialized. All 3 tables are ready.")
 
 def save_survey_response(user_id, raw_responses_str):
     """Saves the raw string of user survey answers."""
@@ -78,7 +90,7 @@ def get_latest_prediction(user_id):
     return dict(row) if row else None
 
 # ==========================================
-# NEW: SUPERVISOR/ADMIN ANALYTICS FUNCTIONS
+# SUPERVISOR/ADMIN ANALYTICS FUNCTIONS
 # ==========================================
 
 def get_all_user_results():
@@ -119,3 +131,28 @@ def get_platform_averages():
             }
         }
     return {"total_submissions": 0, "averages": {"openness": 0, "conscientiousness": 0, "extraversion": 0, "agreeableness": 0, "neuroticism": 0}}
+def create_user(username, password_hash):
+    """Saves a new user account into the database."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+            (username, password_hash)
+        )
+        conn.commit()
+        success = True
+    except sqlite3.IntegrityError:
+        # This happens if someone tries to sign up with a username that already exists
+        success = False
+    conn.close()
+    return success
+
+def get_user_by_username(username):
+    """Fetches a user's record by their username to check their password."""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM users WHERE username = ?", (username,))
+    row = cursor.fetchone()
+    conn.close()
+    return dict(row) if row else None

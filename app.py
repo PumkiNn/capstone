@@ -1,5 +1,11 @@
 from flask import Flask, request, jsonify, render_template_string
 from flask_cors import CORS
+from werkzeug.security import generate_password_hash, check_password_hash # <-- ADD THIS LINE
+import database
+import inference 
+import insights
+from flask import Flask, request, jsonify, render_template_string
+from flask_cors import CORS
 import database
 import inference 
 import insights 
@@ -8,6 +14,51 @@ app = Flask(__name__)
 CORS(app)
 
 database.init_db()
+
+
+# USER AUTHENTICATION (LOGIN & REGISTER)
+
+
+@app.route('/api/register', methods=['POST'])
+def register():
+    data = request.get_json()
+    if not data or 'username' not in data or 'password' not in data:
+        return jsonify({"status": "error", "message": "Missing username or password."}), 400
+    
+    username = data['username']
+    password = data['password']
+    
+    # Scramble the password before saving it to the database
+    hashed_password = generate_password_hash(password)
+    
+    success = database.create_user(username, hashed_password)
+    
+    if success:
+        return jsonify({"status": "success", "message": "User registered successfully!"}), 201
+    else:
+        return jsonify({"status": "error", "message": "Username already exists."}), 409
+
+@app.route('/api/login', methods=['POST'])
+def login():
+    data = request.get_json()
+    if not data or 'username' not in data or 'password' not in data:
+        return jsonify({"status": "error", "message": "Missing username or password."}), 400
+        
+    username = data['username']
+    password = data['password']
+    
+    # Fetch the user from your database filing cabinet
+    user = database.get_user_by_username(username)
+    
+    # Check if the user exists AND if the scrambled password matches
+    if user and check_password_hash(user['password_hash'], password):
+        return jsonify({
+            "status": "success", 
+            "message": "Login successful!", 
+            "user_id": user['username']
+        }), 200
+    else:
+        return jsonify({"status": "error", "message": "Invalid username or password."}), 401
 
 @app.route('/api/submit-survey', methods=['POST'])
 def submit_survey():
@@ -79,8 +130,7 @@ def get_admin_analytics():
     }), 200
 
 # ============================================================
-# UPDATED: PREMIUM, MINIMALIST APPLE-STYLE VISUALIZATION
-# ============================================================
+
 @app.route('/view-dashboard/<user_id>', methods=['GET'])
 def view_dashboard_graph(user_id):
     prediction = database.get_latest_prediction(user_id)
@@ -90,7 +140,7 @@ def view_dashboard_graph(user_id):
     career_html = prediction['career_guidance'].replace('\n\n', '<br><br>')
     personal_html = prediction['personal_development'].replace('\n\n', '<br><br>')
 
-    # Premium Minimalist HTML/CSS Template
+    #  HTML/CSS Template
     html_template = """
     <!DOCTYPE html>
     <html lang="en">
@@ -255,4 +305,15 @@ def view_dashboard_graph(user_id):
     )
 
 if __name__ == '__main__':
+    # Force a quick database check on startup
+    import sqlite3
+    conn = sqlite3.connect("trait_tracker.db")
+    cursor = conn.cursor()
+    cursor.execute("SELECT name FROM sqlite_master WHERE type='table';")
+    tables = [row[0] for row in cursor.fetchall()]
+    print("\n=== DATABASE VERIFICATION ===")
+    print(f"Tables found in database: {tables}")
+    print("=============================\n")
+    conn.close()
+
     app.run(debug=True, port=5000)
