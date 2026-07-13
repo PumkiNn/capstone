@@ -1,6 +1,6 @@
 def generate_career_guidance(o, c, e, a, n):
     """
-    Advanced Profile Analyzer: Translates raw OCEAN scores into 
+    Advanced Profile Analyzer: Translates raw OCEAN scores into
     deep workplace environmental fit assessments.
     """
     analysis = []
@@ -30,7 +30,7 @@ def generate_career_guidance(o, c, e, a, n):
 
 def generate_personal_development(o, c, e, a, n):
     """
-    Advanced Behavioral Diagnostics: Generates specific self-management 
+    Advanced Behavioral Diagnostics: Generates specific self-management
     and productivity blueprints to prevent burnout and maximize focus.
     """
     development = []

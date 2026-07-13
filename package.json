@@ -1,0 +1,15 @@
+{
+  "name": "traittracker",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n backend,frontend -c blue,green \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "python run.py",
+    "dev:frontend": "cd frontend && npm run dev",
+    "install:all": "pip install -r requirements.txt && cd frontend && npm install",
+    "test": "python -m pytest tests/ -v"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.4"
+  }
+}
