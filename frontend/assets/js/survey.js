@@ -18,11 +18,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   ];
   const reverseScored = new Set([1, 4, 7, 10, 13]);
   const journeyZones = [
-    { title: "Thinking style", text: "Ideas, curiosity, routines", icon: "O", color: "openness" },
-    { title: "Planning style", text: "Focus, details, follow-through", icon: "C", color: "conscientiousness" },
-    { title: "Social energy", text: "Groups, conversation, confidence", icon: "E", color: "extraversion" },
-    { title: "Collaboration", text: "Trust, support, harmony", icon: "A", color: "agreeableness" },
-    { title: "Stress response", text: "Pressure, calm, reflection", icon: "N", color: "neuroticism" }
+    { title: "Thinking", text: "Ideas and curiosity", icon: "O", color: "openness", badge: "Thinker" },
+    { title: "Planning", text: "Focus and follow-through", icon: "C", color: "conscientiousness", badge: "Planner" },
+    { title: "Social Energy", text: "Groups and conversation", icon: "E", color: "extraversion", badge: "Energizer" },
+    { title: "Collaboration", text: "Trust and support", icon: "A", color: "agreeableness", badge: "Collaborator" },
+    { title: "Stress Response", text: "Pressure and reflection", icon: "N", color: "neuroticism", badge: "Calmer" }
   ];
   const stepCopy = [
     { title: "Thinking style", text: "Explore how you approach ideas, routines, and follow-through.", badge: "Idea Explorer" },
@@ -112,7 +112,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     milestoneHost.innerHTML = journeyZones.map((zone, index) => `
       <div class="journey-milestone" data-zone="${index}">
         <span class="journey-node journey-${zone.color}">${zone.icon}</span>
-        <div><strong>${zone.title}</strong><small>${zone.text}</small></div>
+        <div><strong>${zone.title}</strong><small>Locked</small></div>
+      </div>`).join("");
+  }
+  const badgeShelf = TraitTracker.qs("#badgeShelf");
+  if (badgeShelf) {
+    badgeShelf.innerHTML = journeyZones.map((zone, index) => `
+      <div class="trait-badge locked" data-badge="${index}">
+        <span class="journey-${zone.color}">${zone.icon}</span>
+        <strong>${zone.badge}</strong>
       </div>`).join("");
   }
 
@@ -159,7 +167,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     const answered = TraitTracker.qsa("input[type='radio']:checked", surveyForm).length;
     const percent = Math.round((answered / questions.length) * 100);
-    const activeCopy = stepCopy[activeStep];
     const activeZone = journeyZones[Math.floor(activeQuestion / 3)];
     TraitTracker.qs("#completionPercent").textContent = `${percent}%`;
     TraitTracker.qs("#surveyProgress").style.width = `${percent}%`;
@@ -170,13 +177,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     TraitTracker.qs("#submitSurvey").classList.toggle("d-none", activeQuestion !== questions.length - 1);
     TraitTracker.qs("#activeZoneTitle").textContent = activeZone.title;
     TraitTracker.qs("#activeZoneText").textContent = activeZone.text;
-    TraitTracker.qs("#sectionBadgeIcon").textContent = activeStep + 1;
-    TraitTracker.qs("#sectionBadgeTitle").textContent = activeCopy.badge;
-    TraitTracker.qs("#sectionBadgeText").textContent = activeStep === 0 ? "Start by exploring how you approach ideas and routines." : activeStep === 1 ? "You are halfway through the personality journey." : "Final zone. Your report is almost ready.";
+    TraitTracker.qs("#sectionBadgeIcon").textContent = activeZone.icon;
+    TraitTracker.qs("#sectionBadgeTitle").textContent = `${activeZone.badge} badge`;
+    TraitTracker.qs("#sectionBadgeText").textContent = `${activeZone.title}: ${activeZone.text}. Answer all three cards in this zone to unlock it.`;
+    const activeZoneIndex = Math.floor(activeQuestion / 3);
     TraitTracker.qsa(".journey-milestone").forEach((node, index) => {
       const zoneAnswered = TraitTracker.qsa(`.journey-question-card[data-question-index='${index * 3}'] input[type='radio']:checked, .journey-question-card[data-question-index='${index * 3 + 1}'] input[type='radio']:checked, .journey-question-card[data-question-index='${index * 3 + 2}'] input[type='radio']:checked`, surveyForm).length;
       node.classList.toggle("completed", zoneAnswered === 3);
-      node.classList.toggle("active", Math.floor((activeStep * 5) / 3) === index || (activeStep === 2 && index >= 3));
+      node.classList.toggle("active", activeZoneIndex === index);
+      const status = TraitTracker.qs("small", node);
+      if (status) status.textContent = zoneAnswered === 3 ? "Unlocked" : index === Math.floor(activeQuestion / 3) ? "In progress" : "Locked";
+      TraitTracker.qs(`[data-badge='${index}']`)?.classList.toggle("locked", zoneAnswered !== 3);
     });
   };
 

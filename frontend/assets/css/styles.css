@@ -2304,6 +2304,441 @@ img.local-icon {
   }
 }
 
+.assessment-world {
+  background:
+    radial-gradient(circle at 8% 8%, rgba(167, 139, 250, 0.12), transparent 18rem),
+    radial-gradient(circle at 96% 6%, rgba(52, 211, 153, 0.16), transparent 20rem),
+    linear-gradient(180deg, #f0fdfb 0%, #f8fbff 48%, #eefdfa 100%);
+  min-height: calc(100vh - 74px);
+  overflow: hidden;
+  padding-block: 2.2rem 3rem;
+}
+
+.assessment-world::after {
+  background:
+    linear-gradient(90deg, rgba(44, 74, 71, 0.04) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(44, 74, 71, 0.04) 1px, transparent 1px);
+  background-size: 4rem 4rem;
+  inset: 0;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.45), transparent 74%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.45), transparent 74%);
+}
+
+.assessment-game-shell {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(22rem, 0.95fr) minmax(34rem, 1.55fr);
+}
+
+.game-panel {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(191, 236, 228, 0.92);
+  border-radius: 28px;
+  box-shadow: 0 22px 54px rgba(44, 74, 71, 0.11);
+  overflow: hidden;
+  padding: 1.25rem;
+  position: relative;
+}
+
+.game-panel::before {
+  background:
+    radial-gradient(circle at 92% 9%, rgba(167, 139, 250, 0.12), transparent 8rem),
+    radial-gradient(circle at 12% 100%, rgba(52, 211, 153, 0.14), transparent 10rem);
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.game-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.game-panel-title {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.game-number {
+  align-items: center;
+  background: #0f5a5b;
+  border-radius: 50%;
+  box-shadow: 0 10px 24px rgba(15, 90, 91, 0.18);
+  color: #fff;
+  display: inline-flex;
+  flex: 0 0 2.4rem;
+  font-weight: 900;
+  height: 2.4rem;
+  justify-content: center;
+  width: 2.4rem;
+}
+
+.game-question-panel {
+  grid-row: span 2;
+}
+
+.game-progress-card {
+  background: rgba(240, 253, 251, 0.72);
+  border: 1px solid rgba(191, 236, 228, 0.9);
+  border-radius: 20px;
+  margin-bottom: 1rem;
+  padding: 1rem;
+}
+
+.game-progress-card .progress {
+  background: rgba(148, 163, 184, 0.2);
+  height: 0.58rem;
+}
+
+.game-progress-card .progress-bar {
+  background: linear-gradient(90deg, #34d399, #60a5fa);
+  border-radius: 999px;
+}
+
+.game-map-panel {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(240, 253, 251, 0.42)),
+    url("../images/assessment-journey-bg.svg") center bottom / cover no-repeat;
+  min-height: 22rem;
+  padding-bottom: 2rem;
+}
+
+.game-map-panel::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.34) 45%, rgba(15, 90, 91, 0.08) 100%);
+}
+
+.game-map-panel #activeZoneText {
+  font-weight: 700;
+  max-width: 32rem;
+}
+
+.journey-milestones {
+  align-items: end;
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: 3rem;
+  min-height: 10rem;
+}
+
+.journey-milestone {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0;
+  position: relative;
+  text-align: center;
+}
+
+.journey-milestone::before {
+  background: linear-gradient(90deg, rgba(52, 211, 153, 0.85), rgba(96, 165, 250, 0.75));
+  content: "";
+  height: 0.18rem;
+  left: -50%;
+  position: absolute;
+  top: 2rem;
+  width: 100%;
+  z-index: -1;
+}
+
+.journey-milestone:first-child::before {
+  display: none;
+}
+
+.journey-milestone.active,
+.journey-milestone.completed {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  transform: translateY(-0.25rem);
+}
+
+.journey-node {
+  border: 5px solid rgba(255, 255, 255, 0.82);
+  box-shadow: 0 18px 34px rgba(44, 74, 71, 0.16);
+  flex-basis: 4.25rem;
+  font-size: 1.35rem;
+  height: 4.25rem;
+  width: 4.25rem;
+}
+
+.journey-milestone.completed .journey-node::after {
+  background: #34d399;
+  border: 3px solid #fff;
+  bottom: -0.45rem;
+  color: #fff;
+  content: "\2713";
+  font-size: 0.85rem;
+  font-weight: 900;
+  height: 1.55rem;
+  line-height: 1.15rem;
+  right: 0.05rem;
+  width: 1.55rem;
+}
+
+.journey-milestone strong {
+  color: #173f3d;
+  font-size: 0.9rem;
+  line-height: 1.1;
+}
+
+.journey-milestone small {
+  color: #55706c;
+  font-weight: 700;
+}
+
+.game-badge-panel,
+.game-profile-panel {
+  min-height: 18rem;
+}
+
+.journey-badge {
+  background:
+    radial-gradient(circle at 50% 10%, rgba(255, 255, 255, 0.92), transparent 7rem),
+    linear-gradient(135deg, rgba(52, 211, 153, 0.92), rgba(96, 165, 250, 0.72));
+  border-color: rgba(255, 255, 255, 0.72);
+  border-radius: 24px;
+  box-shadow: 0 20px 42px rgba(44, 74, 71, 0.14);
+  color: #fff;
+  justify-content: center;
+  margin: 0 auto 1.05rem;
+  max-width: 23rem;
+  min-height: 7.4rem;
+  text-align: left;
+}
+
+.journey-badge > span {
+  background: rgba(255, 255, 255, 0.22);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
+
+.journey-badge p {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.badge-shelf {
+  display: grid;
+  gap: 0.72rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.trait-badge {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  text-align: center;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.trait-badge span {
+  align-items: center;
+  border: 4px solid rgba(255, 255, 255, 0.9);
+  border-radius: 18px;
+  box-shadow: 0 14px 28px rgba(44, 74, 71, 0.12);
+  color: #fff;
+  display: inline-flex;
+  font-weight: 900;
+  height: 3.55rem;
+  justify-content: center;
+  width: 3.55rem;
+}
+
+.trait-badge strong {
+  color: #173f3d;
+  font-size: 0.72rem;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.trait-badge.locked {
+  filter: grayscale(0.86);
+  opacity: 0.55;
+}
+
+.trait-badge:not(.locked) {
+  transform: translateY(-0.25rem);
+}
+
+.profile-build-orbit {
+  align-items: center;
+  aspect-ratio: 1;
+  border: 2px dashed rgba(52, 211, 153, 0.42);
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  margin: 1.35rem auto;
+  max-width: 15rem;
+  position: relative;
+}
+
+.profile-build-orbit strong {
+  align-items: center;
+  background: linear-gradient(135deg, #34d399, #0f766e);
+  border-radius: 30px;
+  box-shadow: 0 18px 36px rgba(15, 118, 110, 0.22);
+  color: #fff;
+  display: inline-flex;
+  font-size: 2.2rem;
+  height: 5.4rem;
+  justify-content: center;
+  width: 5.4rem;
+}
+
+.profile-build-orbit span {
+  align-items: center;
+  border-radius: 50%;
+  color: #fff;
+  display: inline-flex;
+  font-size: 0.82rem;
+  font-weight: 900;
+  height: 2.6rem;
+  justify-content: center;
+  position: absolute;
+  width: 2.6rem;
+}
+
+.profile-build-orbit span:nth-child(1) { background: linear-gradient(135deg, #a78bfa, #7c3aed); left: 46%; top: -1.2rem; }
+.profile-build-orbit span:nth-child(2) { background: linear-gradient(135deg, #93c5fd, #2563eb); right: -0.65rem; top: 28%; }
+.profile-build-orbit span:nth-child(3) { background: linear-gradient(135deg, #fdba74, #f97316); bottom: 1.2rem; right: 0.75rem; }
+.profile-build-orbit span:nth-child(5) { background: linear-gradient(135deg, #86efac, #16a34a); bottom: 1.2rem; left: 0.75rem; }
+.profile-build-orbit span:nth-child(6) { background: linear-gradient(135deg, #cbd5e1, #64748b); left: -0.65rem; top: 28%; }
+
+.privacy-note {
+  background: rgba(240, 253, 251, 0.82);
+  border: 1px solid rgba(191, 236, 228, 0.9);
+  border-radius: 999px;
+  color: #345955;
+  font-weight: 700;
+  padding: 0.7rem 0.9rem;
+  text-align: center;
+}
+
+.assessment-game-shell .journey-question-card {
+  background: rgba(255, 255, 255, 0.94);
+  border-radius: 26px;
+  box-shadow: 0 18px 44px rgba(44, 74, 71, 0.1);
+  min-height: 27rem;
+  padding: 1.25rem;
+}
+
+.assessment-game-shell .deck-prompt {
+  align-items: center;
+  background:
+    radial-gradient(circle at 92% 18%, rgba(52, 211, 153, 0.18), transparent 7rem),
+    linear-gradient(135deg, #f9fffd, #eefdf8);
+  border-radius: 24px;
+  flex-direction: column;
+  min-height: 10rem;
+  text-align: center;
+}
+
+.assessment-game-shell .deck-avatar {
+  border-radius: 24px;
+  flex-basis: 4.5rem;
+  font-size: 2rem;
+  height: 4.5rem;
+  width: 4.5rem;
+}
+
+.assessment-game-shell .question-title {
+  font-size: clamp(1.35rem, 1.7vw, 1.72rem);
+  line-height: 1.22;
+  max-width: 24rem;
+}
+
+.assessment-game-shell .choice-tile {
+  border-radius: 24px;
+  min-height: 7.4rem;
+}
+
+.assessment-game-shell .game-actions {
+  align-items: center;
+  border-top: 1px solid rgba(191, 236, 228, 0.82);
+  display: flex;
+  gap: 0.8rem;
+  justify-content: space-between;
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+
+@media (max-width: 991.98px) {
+  .assessment-game-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .game-question-panel {
+    grid-row: auto;
+  }
+
+  .game-map-panel {
+    min-height: 20rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .assessment-world {
+    padding-block: 1rem 2rem;
+  }
+
+  .game-panel {
+    border-radius: 22px;
+    padding: 1rem;
+  }
+
+  .game-panel-title {
+    align-items: flex-start;
+  }
+
+  .journey-milestones,
+  .badge-shelf {
+    grid-template-columns: 1fr;
+  }
+
+  .journey-milestones {
+    align-items: stretch;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  .journey-milestone {
+    align-items: center;
+    background: rgba(255, 255, 255, 0.76);
+    border: 1px solid rgba(191, 236, 228, 0.8);
+    border-radius: 18px;
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 0.75rem;
+    text-align: left;
+  }
+
+  .journey-milestone::before {
+    display: none;
+  }
+
+  .journey-node {
+    flex-basis: 3.4rem;
+    height: 3.4rem;
+    width: 3.4rem;
+  }
+
+  .assessment-game-shell .game-actions {
+    flex-direction: column;
+  }
+
+  .assessment-game-shell .game-actions .btn {
+    width: 100%;
+  }
+}
+
 .result-reveal {
   align-items: center;
   background: rgba(12, 27, 24, 0.7);
