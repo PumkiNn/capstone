@@ -1878,9 +1878,8 @@ img.local-icon {
 
 .assessment-world {
   background:
-    radial-gradient(circle at 8% 8%, rgba(167, 139, 250, 0.2), transparent 18rem),
-    radial-gradient(circle at 86% 10%, rgba(52, 211, 153, 0.2), transparent 20rem),
-    radial-gradient(circle at 16% 88%, rgba(251, 146, 60, 0.12), transparent 17rem),
+    linear-gradient(180deg, rgba(240, 253, 251, 0.12) 0%, rgba(240, 253, 251, 0.64) 58%, rgba(240, 253, 251, 0.92) 100%),
+    url("../images/assessment-journey-bg.svg") center top / cover no-repeat,
     linear-gradient(135deg, #f0fdfb 0%, #f8f7ff 48%, #edfdfa 100%);
   overflow: hidden;
   position: relative;
@@ -1905,17 +1904,8 @@ img.local-icon {
 }
 
 .assessment-world::after {
-  background:
-    radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 0.5rem, transparent 0.53rem),
-    radial-gradient(circle, rgba(167, 139, 250, 0.28) 0 0.28rem, transparent 0.31rem),
-    radial-gradient(circle, rgba(52, 211, 153, 0.34) 0 0.34rem, transparent 0.37rem);
-  background-position: 0 0, 4rem 2rem, 8rem 5rem;
-  background-size: 12rem 9rem;
-  height: 32rem;
-  opacity: 0.65;
-  right: -5rem;
-  top: 1rem;
-  width: 36rem;
+  background: linear-gradient(180deg, transparent 0%, rgba(240, 253, 251, 0.62) 68%, #f0fdfb 100%);
+  inset: 0;
 }
 
 .assessment-world > .container {
@@ -1925,7 +1915,7 @@ img.local-icon {
 
 .assessment-journey-panel {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(240, 253, 251, 0.78)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(240, 253, 251, 0.64)),
     radial-gradient(circle at 16% 18%, rgba(167, 139, 250, 0.16), transparent 11rem);
   backdrop-filter: blur(18px);
   border-color: rgba(167, 243, 208, 0.82);
@@ -2049,7 +2039,7 @@ img.local-icon {
   background:
     radial-gradient(circle at 92% 7%, rgba(167, 139, 250, 0.22), transparent 15rem),
     radial-gradient(circle at 10% 90%, rgba(52, 211, 153, 0.18), transparent 15rem),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(240, 253, 251, 0.72));
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(240, 253, 251, 0.62));
   backdrop-filter: blur(16px);
   border-color: rgba(167, 243, 208, 0.72);
   box-shadow: 0 26px 70px rgba(44, 74, 71, 0.12);
