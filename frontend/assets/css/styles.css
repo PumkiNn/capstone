@@ -2103,6 +2103,21 @@ img.local-icon {
     rgba(255, 255, 255, 0.88);
 }
 
+.draft-row {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.draft-row .btn {
+  border-radius: 999px;
+  flex: 0 0 auto;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 0.35rem 0.65rem;
+}
+
 .assessment-journey {
   background: rgba(240, 253, 251, 0.74);
   border: 1px solid rgba(191, 236, 228, 0.86);

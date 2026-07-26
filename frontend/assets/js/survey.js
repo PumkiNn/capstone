@@ -184,6 +184,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   };
 
+  TraitTracker.qs("#clearDraft")?.addEventListener("click", () => {
+    localStorage.removeItem("ttSurveyDraft");
+    TraitTracker.qsa("input[type='radio']:checked", surveyForm).forEach((input) => {
+      input.checked = false;
+    });
+    activeStep = 0;
+    TraitTracker.qs("#autoSaveStatus").innerHTML = '<i class="bi bi-cloud" aria-hidden="true"></i> Draft cleared';
+    updateProgress();
+    TraitTracker.showToast("Saved draft cleared. You can start fresh.", "success");
+    surveyForm.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
   const currentStepValid = () => {
     const blocks = TraitTracker.qsa(".question-block", steps[activeStep]);
     const valid = blocks.every((block) => TraitTracker.qs("input[type='radio']:checked", block));
