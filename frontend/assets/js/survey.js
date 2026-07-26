@@ -132,6 +132,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <h3 id="q${number}Text" class="question-title">${text}</h3>
         </div>
       </div>
+      <div class="deck-sparkline" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
       <div class="choice-ladder" role="radiogroup" aria-labelledby="q${number}Text" aria-required="true">${[1, 2, 3, 4, 5].map((value) => `<input id="q${number}_${value}" name="q${number}" value="${value}" type="radio"><label class="choice-tile likert-${value}" for="q${number}_${value}" aria-label="${responseLabels[value]}"><strong>${value}</strong><span>${responseLabels[value]}</span></label>`).join("")}</div>
     </div>`;
   }).join("");

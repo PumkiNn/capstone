@@ -1876,7 +1876,60 @@ img.local-icon {
 .range-moderate { background: #f59e0b; }
 .range-high { background: #10b981; }
 
+.assessment-world {
+  background:
+    radial-gradient(circle at 8% 8%, rgba(167, 139, 250, 0.2), transparent 18rem),
+    radial-gradient(circle at 86% 10%, rgba(52, 211, 153, 0.2), transparent 20rem),
+    radial-gradient(circle at 16% 88%, rgba(251, 146, 60, 0.12), transparent 17rem),
+    linear-gradient(135deg, #f0fdfb 0%, #f8f7ff 48%, #edfdfa 100%);
+  overflow: hidden;
+  position: relative;
+}
+
+.assessment-world::before,
+.assessment-world::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: 0;
+}
+
+.assessment-world::before {
+  background:
+    linear-gradient(90deg, rgba(44, 74, 71, 0.05) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(44, 74, 71, 0.05) 1px, transparent 1px);
+  background-size: 3.8rem 3.8rem;
+  inset: 0;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.4), transparent 70%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.4), transparent 70%);
+}
+
+.assessment-world::after {
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 0.5rem, transparent 0.53rem),
+    radial-gradient(circle, rgba(167, 139, 250, 0.28) 0 0.28rem, transparent 0.31rem),
+    radial-gradient(circle, rgba(52, 211, 153, 0.34) 0 0.34rem, transparent 0.37rem);
+  background-position: 0 0, 4rem 2rem, 8rem 5rem;
+  background-size: 12rem 9rem;
+  height: 32rem;
+  opacity: 0.65;
+  right: -5rem;
+  top: 1rem;
+  width: 36rem;
+}
+
+.assessment-world > .container {
+  position: relative;
+  z-index: 1;
+}
+
 .assessment-journey-panel {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(240, 253, 251, 0.78)),
+    radial-gradient(circle at 16% 18%, rgba(167, 139, 250, 0.16), transparent 11rem);
+  backdrop-filter: blur(18px);
+  border-color: rgba(167, 243, 208, 0.82);
+  box-shadow: 0 24px 60px rgba(44, 74, 71, 0.12);
   overflow: hidden;
   position: relative;
 }
@@ -1900,7 +1953,8 @@ img.local-icon {
 
 .journey-milestone {
   align-items: center;
-  background: rgba(255, 255, 255, 0.7);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(240, 253, 251, 0.58));
   border: 1px solid rgba(191, 236, 228, 0.82);
   border-radius: 14px;
   display: flex;
@@ -1910,8 +1964,11 @@ img.local-icon {
 }
 
 .journey-milestone.active {
-  background: rgba(240, 253, 251, 0.95);
+  background:
+    radial-gradient(circle at 88% 22%, rgba(167, 243, 208, 0.32), transparent 5rem),
+    rgba(240, 253, 251, 0.95);
   border-color: var(--tt-primary);
+  box-shadow: 0 14px 28px rgba(44, 74, 71, 0.08);
   transform: translateX(0.15rem);
 }
 
@@ -1958,7 +2015,9 @@ img.local-icon {
 
 .journey-badge {
   align-items: center;
-  background: linear-gradient(135deg, rgba(167, 243, 208, 0.5), rgba(255, 255, 255, 0.82));
+  background:
+    radial-gradient(circle at 88% 10%, rgba(167, 139, 250, 0.16), transparent 6rem),
+    linear-gradient(135deg, rgba(167, 243, 208, 0.58), rgba(255, 255, 255, 0.86));
   border: 1px solid rgba(167, 243, 208, 0.9);
   border-radius: 16px;
   display: flex;
@@ -1988,13 +2047,19 @@ img.local-icon {
 
 .gamified-survey {
   background:
-    radial-gradient(circle at 92% 10%, rgba(167, 139, 250, 0.16), transparent 13rem),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(240, 253, 251, 0.86));
+    radial-gradient(circle at 92% 7%, rgba(167, 139, 250, 0.22), transparent 15rem),
+    radial-gradient(circle at 10% 90%, rgba(52, 211, 153, 0.18), transparent 15rem),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(240, 253, 251, 0.72));
+  backdrop-filter: blur(16px);
+  border-color: rgba(167, 243, 208, 0.72);
+  box-shadow: 0 26px 70px rgba(44, 74, 71, 0.12);
 }
 
 .assessment-companion {
   align-items: center;
-  background: rgba(255, 255, 255, 0.78);
+  background:
+    radial-gradient(circle at 94% 8%, rgba(52, 211, 153, 0.2), transparent 7rem),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(248, 247, 255, 0.78));
   border: 1px solid rgba(191, 236, 228, 0.9);
   border-radius: 20px;
   display: flex;
@@ -2030,11 +2095,14 @@ img.local-icon {
 .companion-orbit span:nth-child(3) { animation-delay: 320ms; bottom: 1rem; left: 2.2rem; }
 
 .journey-question-card {
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(191, 236, 228, 0.9);
-  border-radius: 22px;
-  box-shadow: 0 18px 42px rgba(44, 74, 71, 0.08);
-  padding: 1.6rem;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(167, 139, 250, 0.18), transparent 13rem),
+    radial-gradient(circle at 0% 100%, rgba(52, 211, 153, 0.16), transparent 13rem),
+    rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(167, 243, 208, 0.9);
+  border-radius: 28px;
+  box-shadow: 0 26px 70px rgba(44, 74, 71, 0.12);
+  padding: 1.85rem;
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
@@ -2087,8 +2155,9 @@ img.local-icon {
 .deck-prompt {
   align-items: center;
   background:
-    radial-gradient(circle at 88% 24%, rgba(167, 243, 208, 0.22), transparent 8rem),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(240, 253, 251, 0.72));
+    radial-gradient(circle at 92% 18%, rgba(255, 255, 255, 0.9), transparent 4rem),
+    radial-gradient(circle at 12% 85%, rgba(167, 139, 250, 0.18), transparent 9rem),
+    linear-gradient(135deg, rgba(240, 253, 251, 0.94), rgba(248, 247, 255, 0.82));
   border: 1px solid rgba(191, 236, 228, 0.8);
   border-radius: 24px;
   display: flex;
@@ -2121,6 +2190,29 @@ img.local-icon {
   text-transform: uppercase;
 }
 
+.deck-sparkline {
+  align-items: end;
+  display: flex;
+  gap: 0.45rem;
+  height: 2.5rem;
+  justify-content: center;
+  margin: -0.35rem 0 1rem;
+}
+
+.deck-sparkline span {
+  background: linear-gradient(180deg, #a78bfa, #34d399);
+  border-radius: 999px;
+  box-shadow: 0 8px 18px rgba(52, 211, 153, 0.16);
+  display: block;
+  width: 0.72rem;
+}
+
+.deck-sparkline span:nth-child(1) { height: 1.15rem; opacity: 0.62; }
+.deck-sparkline span:nth-child(2) { height: 1.9rem; opacity: 0.85; }
+.deck-sparkline span:nth-child(3) { height: 1.45rem; opacity: 0.74; }
+.deck-sparkline span:nth-child(4) { height: 2.2rem; opacity: 0.95; }
+.deck-sparkline span:nth-child(5) { height: 1.25rem; opacity: 0.68; }
+
 .choice-ladder {
   display: grid;
   gap: 0.75rem;
@@ -2134,9 +2226,11 @@ img.local-icon {
 }
 
 .choice-tile {
-  background: rgba(255, 255, 255, 0.76);
-  border: 2px solid currentColor;
-  border-radius: 18px;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.88), transparent 2.5rem),
+    color-mix(in srgb, currentColor 7%, white);
+  border: 2px solid color-mix(in srgb, currentColor 78%, white);
+  border-radius: 22px;
   color: var(--tt-primary);
   cursor: pointer;
   display: flex;
@@ -2148,7 +2242,12 @@ img.local-icon {
   padding: 1rem 0.75rem;
   position: relative;
   text-align: center;
-  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.choice-tile:hover {
+  box-shadow: 0 16px 30px color-mix(in srgb, currentColor 16%, transparent);
+  transform: translateY(-0.18rem);
 }
 
 .choice-tile strong {
@@ -2179,7 +2278,10 @@ img.local-icon {
 .choice-ladder .likert-5 { color: #34d399; }
 
 .choice-ladder input:checked + label {
-  background: color-mix(in srgb, currentColor 14%, white);
+  background:
+    radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.78), transparent 3rem),
+    color-mix(in srgb, currentColor 18%, white);
+  border-color: currentColor;
   box-shadow: 0 16px 30px color-mix(in srgb, currentColor 26%, transparent);
   transform: translateY(-0.35rem);
 }
