@@ -18,9 +18,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   ];
   const reverseScored = new Set([1, 4, 7, 10, 13]);
   const sections = [
-    { title: "Thinking Patterns", text: "Ideas, routines, and follow-through", icon: "bi-lightbulb", color: "openness" },
-    { title: "Social & Work Style", text: "Energy, planning, and collaboration", icon: "bi-people", color: "extraversion" },
-    { title: "Emotional Patterns", text: "Trust, support, and stress response", icon: "bi-heart-pulse", color: "agreeableness" }
+    { title: "Thinking Patterns", text: "Ideas, routines, and follow-through", icon: "bi-lightbulb", color: "openness", reward: "Idea Scout badge" },
+    { title: "Social & Work Style", text: "Energy, planning, and collaboration", icon: "bi-people", color: "extraversion", reward: "Team Rhythm badge" },
+    { title: "Emotional Patterns", text: "Trust, support, and stress response", icon: "bi-heart-pulse", color: "agreeableness", reward: "Calm Insight badge" }
   ];
   const traitMeta = [
     { label: "Openness", icon: "bi-palette", color: "openness" },
@@ -169,9 +169,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     TraitTracker.qs("#surveyProgress").style.width = `${percent}%`;
     TraitTracker.qs("#surveyProgressTrack").setAttribute("aria-valuenow", percent);
     TraitTracker.qs("#stepCounter").textContent = `Step ${activeStep + 1} of ${steps.length}`;
+    const xp = answered * 10;
+    TraitTracker.qs("#xpScore").textContent = `${xp} / 150`;
+    TraitTracker.qs("#xpProgress").style.width = `${percent}%`;
     TraitTracker.qs("#prevStep").disabled = activeStep === 0;
     TraitTracker.qs("#nextStep").classList.toggle("d-none", activeStep === steps.length - 1);
     TraitTracker.qs("#submitSurvey").classList.toggle("d-none", activeStep !== steps.length - 1);
+    const currentSectionAnswered = TraitTracker.qsa("input[type='radio']:checked", steps[activeStep]).length;
+    const currentSection = sections[activeStep];
+    const remaining = Math.max(5 - currentSectionAnswered, 0);
+    TraitTracker.qs("#missionTitle").textContent = currentSection.title;
+    TraitTracker.qs("#missionText").textContent = remaining === 0 ? `${currentSection.reward} unlocked. Move to the next mission.` : `Answer ${remaining} more ${remaining === 1 ? "card" : "cards"} to unlock ${currentSection.reward}.`;
+    TraitTracker.qs("#missionCount").textContent = `${currentSectionAnswered} / 5`;
+    TraitTracker.qs("#missionRemaining").textContent = remaining === 0 ? "Unlocked" : `${remaining} left`;
+    TraitTracker.qs("#missionIcon").className = `bi ${currentSection.icon}`;
+    const nextIncomplete = sections.find((section, index) => TraitTracker.qsa("input[type='radio']:checked", steps[index]).length < 5);
+    TraitTracker.qs("#nextUnlock").textContent = nextIncomplete ? `Next unlock: ${nextIncomplete.title}` : "All missions unlocked";
     TraitTracker.qsa(".journey-step").forEach((item, index) => {
       const sectionAnswered = TraitTracker.qsa("input[type='radio']:checked", steps[index]).length;
       item.classList.toggle("active", index === activeStep);
@@ -203,13 +216,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     return valid;
   };
 
-  surveyForm.addEventListener("change", () => {
+  surveyForm.addEventListener("change", (event) => {
     const draft = {};
     TraitTracker.qsa("input[type='radio']:checked", surveyForm).forEach((input) => {
       draft[input.name] = Number(input.value);
     });
     localStorage.setItem("ttSurveyDraft", JSON.stringify(draft));
     TraitTracker.qs("#autoSaveStatus").innerHTML = '<i class="bi bi-cloud-check" aria-hidden="true"></i> Saved just now';
+    const changedCard = event.target.closest(".assessment-question-card");
+    if (changedCard) {
+      changedCard.classList.remove("answer-pop");
+      requestAnimationFrame(() => changedCard.classList.add("answer-pop"));
+    }
     updateProgress();
   });
 

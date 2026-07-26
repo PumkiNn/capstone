@@ -27,7 +27,22 @@
               <p id="autoSaveStatus" class="small text-muted mb-0" aria-live="polite"><i class="bi bi-cloud" aria-hidden="true"></i> Waiting for first answer</p>
               <button id="clearDraft" class="btn btn-sm btn-outline-secondary" type="button"><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Clear draft</button>
             </div>
+            <div class="quest-summary mt-4" aria-label="Assessment quest progress">
+              <div class="quest-summary-top">
+                <span class="quest-token" aria-hidden="true"><i class="bi bi-gem"></i></span>
+                <div>
+                  <strong>Insight XP</strong>
+                  <small id="nextUnlock">First unlock: Thinking Patterns</small>
+                </div>
+                <b id="xpScore">0 / 150</b>
+              </div>
+              <div class="xp-track" aria-hidden="true"><span id="xpProgress"></span></div>
+            </div>
             <div class="profile-builder mt-4" aria-label="Profile building progress">
+              <div class="profile-builder-title">
+                <strong>Trait unlocks</strong>
+                <small>OCEAN lights up as you answer</small>
+              </div>
               <div class="profile-core" aria-hidden="true"><i class="bi bi-stars"></i></div>
               <div id="profileDots" class="profile-dots"></div>
             </div>
@@ -37,6 +52,18 @@
         <section class="col-lg-8">
           <form id="surveyForm" class="glass-card assessment-form p-4" novalidate>
             <div id="assessmentJourney" class="assessment-journey" aria-label="Assessment sections"></div>
+            <div class="mission-card" aria-live="polite">
+              <div class="mission-icon" aria-hidden="true"><i id="missionIcon" class="bi bi-lightbulb"></i></div>
+              <div>
+                <p class="eyebrow mb-1">Current mission</p>
+                <h2 id="missionTitle" class="h4 mb-1">Thinking Patterns</h2>
+                <p id="missionText" class="text-muted mb-0">Answer 5 cards to unlock the next section.</p>
+              </div>
+              <div class="mission-counter">
+                <strong id="missionCount">0 / 5</strong>
+                <span id="missionRemaining">5 left</span>
+              </div>
+            </div>
             <div class="survey-step active"><h2 class="h4">Ideas and daily habits</h2><div id="step1Questions"></div></div>
             <div class="survey-step"><h2 class="h4">Work and social energy</h2><div id="step2Questions"></div></div>
             <div class="survey-step"><h2 class="h4">Relationships and emotional patterns</h2><div id="step3Questions"></div></div>

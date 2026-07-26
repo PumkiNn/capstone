@@ -2118,6 +2118,76 @@ img.local-icon {
   padding: 0.35rem 0.65rem;
 }
 
+.quest-summary {
+  background:
+    radial-gradient(circle at 92% 20%, rgba(255, 255, 255, 0.92), transparent 4rem),
+    linear-gradient(135deg, rgba(52, 211, 153, 0.22), rgba(167, 139, 250, 0.16));
+  border: 1px solid rgba(167, 243, 208, 0.82);
+  border-radius: 18px;
+  padding: 1rem;
+}
+
+.quest-summary-top {
+  align-items: center;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: auto 1fr auto;
+}
+
+.quest-summary-top strong,
+.quest-summary-top small {
+  display: block;
+}
+
+.quest-summary-top strong {
+  color: var(--tt-text);
+  line-height: 1.1;
+}
+
+.quest-summary-top small {
+  color: var(--tt-muted);
+  font-size: 0.78rem;
+  margin-top: 0.2rem;
+}
+
+.quest-summary-top b {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(191, 236, 228, 0.78);
+  border-radius: 999px;
+  color: #0f766e;
+  font-size: 0.78rem;
+  padding: 0.35rem 0.55rem;
+}
+
+.quest-token {
+  align-items: center;
+  background: linear-gradient(135deg, #34d399, #7c3aed);
+  border-radius: 15px;
+  box-shadow: 0 14px 24px rgba(52, 211, 153, 0.18);
+  color: #fff;
+  display: inline-flex;
+  height: 2.75rem;
+  justify-content: center;
+  width: 2.75rem;
+}
+
+.xp-track {
+  background: rgba(255, 255, 255, 0.68);
+  border-radius: 999px;
+  height: 0.55rem;
+  margin-top: 0.85rem;
+  overflow: hidden;
+}
+
+.xp-track span {
+  background: linear-gradient(90deg, #34d399, #60a5fa, #a78bfa);
+  border-radius: inherit;
+  display: block;
+  height: 100%;
+  transition: width 220ms ease;
+  width: 0;
+}
+
 .assessment-journey {
   background: rgba(240, 253, 251, 0.74);
   border: 1px solid rgba(191, 236, 228, 0.86);
@@ -2138,6 +2208,7 @@ img.local-icon {
   gap: 0.7rem;
   min-height: 4.65rem;
   padding: 0.75rem;
+  position: relative;
   transition: transform 180ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
@@ -2182,6 +2253,21 @@ img.local-icon {
   width: 2.55rem;
 }
 
+.journey-step::before {
+  background: rgba(44, 74, 71, 0.08);
+  border-radius: 999px;
+  color: var(--tt-muted);
+  content: "Mission";
+  font-size: 0.62rem;
+  font-weight: 900;
+  left: 0.7rem;
+  letter-spacing: 0.06em;
+  padding: 0.18rem 0.42rem;
+  position: absolute;
+  text-transform: uppercase;
+  top: -0.55rem;
+}
+
 .journey-step strong,
 .journey-step small {
   display: block;
@@ -2212,6 +2298,25 @@ img.local-icon {
   padding: 1rem;
 }
 
+.profile-builder-title {
+  text-align: center;
+}
+
+.profile-builder-title strong,
+.profile-builder-title small {
+  display: block;
+}
+
+.profile-builder-title strong {
+  color: var(--tt-text);
+  font-size: 0.95rem;
+}
+
+.profile-builder-title small {
+  color: var(--tt-muted);
+  font-size: 0.78rem;
+}
+
 .profile-core {
   align-items: center;
   background: linear-gradient(135deg, #34d399, #0f766e);
@@ -2224,6 +2329,10 @@ img.local-icon {
   justify-content: center;
   margin-inline: auto;
   width: 4rem;
+}
+
+.profile-core i {
+  animation: softPulse 2.4s ease-in-out infinite;
 }
 
 .profile-dots {
@@ -2258,6 +2367,60 @@ img.local-icon {
   transform: translateY(-0.12rem);
 }
 
+.mission-card {
+  align-items: center;
+  background:
+    radial-gradient(circle at 92% 12%, rgba(167, 139, 250, 0.12), transparent 8rem),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(240, 253, 251, 0.78));
+  border: 1px solid rgba(191, 236, 228, 0.9);
+  border-radius: 22px;
+  box-shadow: 0 16px 34px rgba(44, 74, 71, 0.07);
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: auto 1fr auto;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+}
+
+.mission-icon {
+  align-items: center;
+  background: linear-gradient(135deg, #34d399, #0f766e);
+  border-radius: 18px;
+  box-shadow: 0 14px 26px rgba(15, 118, 110, 0.18);
+  color: #fff;
+  display: inline-flex;
+  font-size: 1.4rem;
+  height: 4rem;
+  justify-content: center;
+  width: 4rem;
+}
+
+.mission-counter {
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(191, 236, 228, 0.82);
+  border-radius: 16px;
+  min-width: 5.5rem;
+  padding: 0.7rem;
+  text-align: center;
+}
+
+.mission-counter strong,
+.mission-counter span {
+  display: block;
+}
+
+.mission-counter strong {
+  color: var(--tt-text);
+  font-size: 1.05rem;
+}
+
+.mission-counter span {
+  color: var(--tt-muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  margin-top: 0.15rem;
+}
+
 .assessment-question-card {
   background:
     radial-gradient(circle at 96% 12%, rgba(167, 139, 250, 0.08), transparent 9rem),
@@ -2266,6 +2429,10 @@ img.local-icon {
   border-radius: 20px;
   padding: 1.2rem 1.2rem 2.35rem;
   transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.assessment-question-card.answer-pop {
+  animation: answerPop 360ms ease;
 }
 
 .assessment-question-card:hover,
@@ -2380,6 +2547,17 @@ img.local-icon {
 
 .assessment-form .d-flex.border-top {
   margin-top: 2rem;
+}
+
+@keyframes answerPop {
+  0% { transform: scale(1); }
+  42% { transform: scale(1.012); }
+  100% { transform: scale(1); }
+}
+
+@keyframes softPulse {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50% { transform: scale(1.12); opacity: 1; }
 }
 
 .table-responsive {
@@ -2822,6 +3000,21 @@ img.local-icon {
 
   .journey-step {
     min-height: 0;
+  }
+
+  .mission-card {
+    align-items: stretch;
+    grid-template-columns: 1fr;
+  }
+
+  .mission-icon {
+    height: 3.25rem;
+    width: 3.25rem;
+  }
+
+  .mission-counter {
+    min-width: 0;
+    text-align: left;
   }
 
   .question-card-heading {
