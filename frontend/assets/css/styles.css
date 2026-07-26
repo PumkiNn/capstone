@@ -225,6 +225,22 @@ a:hover {
 .icon-bar-chart { --icon-url: url("../icons/bar-chart-line.svg"); }
 .icon-compass { --icon-url: url("../icons/compass.svg"); }
 
+img.local-icon {
+  background: transparent;
+  filter: invert(23%) sepia(16%) saturate(715%) hue-rotate(127deg) brightness(93%) contrast(88%);
+  mask: none;
+  object-fit: contain;
+  -webkit-mask: none;
+}
+
+.btn-primary img.local-icon {
+  filter: brightness(0) invert(1);
+}
+
+.hero-trust-row img.local-icon {
+  filter: brightness(0) invert(1);
+}
+
 .btn .local-icon {
   margin-right: 0.5rem;
   vertical-align: -0.12em;
@@ -1479,6 +1495,7 @@ a:hover {
 }
 
 .home-feature-card .trait-icon {
+  color: #2c4a47;
   flex-basis: 3.15rem;
   font-size: 1.45rem;
   height: 3.15rem;

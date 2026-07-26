@@ -2,6 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const loginForm = TraitTracker.qs("#loginForm");
   const registerForm = TraitTracker.qs("#registerForm");
   const forgotForm = TraitTracker.qs("#forgotForm");
+  const resetPasswordForm = TraitTracker.qs("#resetPasswordForm");
 
   const showFormError = (selector, message) => {
     const alert = TraitTracker.qs(selector);
@@ -33,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const password = TraitTracker.qs("#loginPassword").value;
     setSubmitting(loginForm, true);
     try {
-      const response = await fetch("/api/auth/login", {
+      const response = await TraitTracker.secureFetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ identifier, password })
@@ -75,14 +76,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const name = TraitTracker.sanitize(TraitTracker.qs("#fullName").value.trim());
     setSubmitting(registerForm, true);
     try {
-      const response = await fetch("/api/auth/register", {
+      const response = await TraitTracker.secureFetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, role: "Candidate" })
+        body: JSON.stringify({ email, password })
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.message || "Unable to create this account.");
-      const loginResponse = await fetch("/api/auth/login", {
+      const loginResponse = await TraitTracker.secureFetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password })
@@ -100,11 +101,72 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  forgotForm?.addEventListener("submit", (event) => {
+  const showInlineAlert = (selector, message, variant = "danger") => {
+    const alert = TraitTracker.qs(selector);
+    if (!alert) return;
+    alert.className = `alert alert-${variant}`;
+    alert.innerHTML = message;
+    alert.classList.remove("d-none");
+  };
+
+  forgotForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!TraitTracker.validateForm(forgotForm)) return;
-    TraitTracker.showToast("Password reset instructions have been queued for this account.", "info");
-    bootstrap.Modal.getOrCreateInstance(TraitTracker.qs("#forgotPasswordModal")).hide();
+    const email = TraitTracker.sanitize(TraitTracker.qs("#forgotEmail").value.trim().toLowerCase());
+    setSubmitting(forgotForm, true);
+    try {
+      const response = await TraitTracker.secureFetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.message || "Unable to create a reset link.");
+      if (payload.reset_url) {
+        showInlineAlert("#forgotAlert", `Email sending is not configured yet. Use this local reset link:<br><a href="${payload.reset_url}">${payload.reset_url}</a>`, "info");
+      } else {
+        showInlineAlert("#forgotAlert", payload.message, "success");
+      }
+    } catch (error) {
+      showInlineAlert("#forgotAlert", error.message === "Failed to fetch" ? "The server could not be reached. Please try again." : error.message, "danger");
+    } finally {
+      setSubmitting(forgotForm, false);
+    }
+  });
+
+  resetPasswordForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const token = new URLSearchParams(window.location.search).get("token") || "";
+    if (!token) {
+      showInlineAlert("#resetAlert", "This reset link is missing a security token.", "danger");
+      return;
+    }
+    if (!TraitTracker.validateForm(resetPasswordForm)) return;
+    const password = TraitTracker.qs("#newPassword").value;
+    const confirm = TraitTracker.qs("#confirmNewPassword").value;
+    if (password !== confirm) {
+      TraitTracker.qs("#confirmNewPassword").setCustomValidity("Passwords must match.");
+      resetPasswordForm.classList.add("was-validated");
+      return;
+    }
+    TraitTracker.qs("#confirmNewPassword").setCustomValidity("");
+    setSubmitting(resetPasswordForm, true);
+    try {
+      const response = await TraitTracker.secureFetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, password })
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.message || "Password could not be reset.");
+      showInlineAlert("#resetAlert", `${payload.message} <a href="login.html" class="alert-link">Go to login</a>.`, "success");
+      resetPasswordForm.reset();
+      resetPasswordForm.classList.remove("was-validated");
+    } catch (error) {
+      showInlineAlert("#resetAlert", error.message === "Failed to fetch" ? "The server could not be reached. Please try again." : error.message, "danger");
+    } finally {
+      setSubmitting(resetPasswordForm, false);
+    }
   });
 
   if (new URLSearchParams(window.location.search).get("expired") === "1") {

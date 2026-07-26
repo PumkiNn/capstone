@@ -4,3 +4,6 @@ Flask-Bcrypt>=1.0,<2.0
 Flask-SQLAlchemy>=3.1,<4.0
 python-dotenv>=1.0,<2.0
 numpy>=1.26,<3.0
+joblib>=1.5,<2.0
+pandas>=2.3,<3.0
+scikit-learn==1.6.1

@@ -24,8 +24,8 @@
         <aside class="span-4 tt-card">
           <h2 class="h4">Job posting</h2>
           <label for="jobTitle" class="form-label">Role title</label><input id="jobTitle" class="form-control mb-3" value="Junior Data Analyst">
-          <label for="jobTraits" class="form-label">Preferred profile</label><select id="jobTraits" class="form-select mb-3"><option>High Conscientiousness and Openness</option><option>High Extraversion and Agreeableness</option><option>Calm neutral profile</option></select>
-          <button class="btn btn-primary w-100" type="button"><i class="bi bi-stars me-2"></i>Generate matches</button>
+          <label for="jobTraits" class="form-label">Preferred profile</label><select id="jobTraits" class="form-select mb-3"><option value="conscientiousness,openness">High Conscientiousness and Openness</option><option value="extraversion,agreeableness">High Extraversion and Agreeableness</option><option value="neuroticism">Calm neutral profile</option></select>
+          <button class="btn btn-primary w-100" type="button" data-generate-matches><i class="bi bi-stars me-2"></i>Generate matches</button>
           <div class="privacy-note small mt-3">Company views should use aggregated, consented assessment data only.</div>
         </aside>
         <section class="span-12 tt-card"><h2 class="h4">Candidate matching interface</h2><canvas id="matchingChart" aria-label="Ideal trait matching chart"></canvas></section>

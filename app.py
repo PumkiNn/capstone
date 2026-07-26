@@ -1,9 +1,11 @@
 import os
+from datetime import timedelta
 
 from dotenv import load_dotenv
 from flask import Flask, request, jsonify, render_template_string, send_from_directory, session
 from flask_cors import CORS
-from auth import auth_bp, bcrypt, db
+from auth import User, auth_bp, bcrypt, db
+from security import api_rate_limit, get_client_ip, issue_csrf_token, login_required, role_required, secure_headers, validate_csrf, validate_json_request
 import database
 import inference 
 import insights 
@@ -14,7 +16,20 @@ app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-this-secret-key")
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///trait_tracker.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-CORS(app)
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = os.environ.get("FLASK_ENV") == "production"
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(minutes=30)
+DEFAULT_CORS_ORIGINS = ",".join([
+    "http://127.0.0.1:5000",
+    "http://localhost:5000",
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+    "http://127.0.0.1:8000",
+    "http://localhost:8000",
+    "null",
+])
+CORS(app, supports_credentials=True, origins=os.environ.get("CORS_ORIGINS", DEFAULT_CORS_ORIGINS).split(","))
 
 database.init_db()
 db.init_app(app)
@@ -26,16 +41,38 @@ CONSENT_VERSION = "2026-06-21"
 with app.app_context():
     db.create_all()
 
-@app.route('/api/consent', methods=['POST'])
-def record_consent():
-    if 'user_id' not in session:
-        return jsonify({"status": "error", "message": "Login is required before consent."}), 401
+@app.before_request
+def apply_request_security():
+    limited = api_rate_limit()
+    if limited:
+        return limited
+    json_error = validate_json_request()
+    if json_error:
+        return json_error
+    csrf_error = validate_csrf()
+    if csrf_error:
+        return csrf_error
 
+@app.after_request
+def apply_response_security(response):
+    return secure_headers(response)
+
+@app.route('/api/security/csrf-token', methods=['GET'])
+def csrf_token():
+    return jsonify({
+        "status": "success",
+        "csrf_token": issue_csrf_token()
+    }), 200
+
+@app.route('/api/consent', methods=['POST'])
+@login_required
+def record_consent():
     data = request.get_json(silent=True) or {}
     if data.get('accepted') is not True:
         return jsonify({"status": "error", "message": "Explicit consent is required."}), 400
 
     database.save_consent_record(session['user_id'], CONSENT_VERSION)
+    database.save_activity_log(session['user_id'], "CONSENT_ACCEPTED", get_client_ip(), CONSENT_VERSION)
     session['consent_version'] = CONSENT_VERSION
     return jsonify({
         "status": "success",
@@ -44,11 +81,10 @@ def record_consent():
     }), 200
 
 @app.route('/api/submit-survey', methods=['POST'])
+@login_required
 def submit_survey():
-    if 'user_id' not in session:
-        return jsonify({"status": "error", "message": "Login is required before assessment submission."}), 401
-
     if session.get('consent_version') != CONSENT_VERSION:
+        database.save_activity_log(session.get('user_id'), "SURVEY_BLOCKED_NO_CONSENT", get_client_ip(), "")
         return jsonify({"status": "error", "message": "Current privacy and security consent is required."}), 403
 
     data = request.get_json(silent=True) or {}
@@ -73,10 +109,12 @@ def submit_survey():
         user_id, openness, conscientiousness, extraversion, agreeableness, neuroticism, 
         career_report, personal_report
     )
+    database.save_activity_log(user_id, "SURVEY_SUBMITTED", get_client_ip(), "ML prediction completed")
     
     return jsonify({
         "status": "success",
         "message": "Survey metrics computed and archived successfully.",
+        "model": inference.get_model_status(),
         "results": {
             "openness": openness,
             "conscientiousness": conscientiousness,
@@ -87,18 +125,24 @@ def submit_survey():
     }), 200
 
 @app.route('/api/assessment-access', methods=['GET'])
+@login_required
 def assessment_access():
-    if 'user_id' not in session:
-        return jsonify({"status": "error", "message": "Login is required."}), 401
     if session.get('consent_version') != CONSENT_VERSION:
         return jsonify({"status": "error", "message": "Privacy and security consent is required."}), 403
     return jsonify({"status": "success", "access": True}), 200
 
+@app.route('/api/model-info', methods=['GET'])
+def model_info():
+    return jsonify({
+        "status": "success",
+        "model": inference.get_model_status()
+    }), 200
+
 @app.route('/api/dashboard/<user_id>', methods=['GET'])
+@login_required
 def get_dashboard(user_id):
-    if 'user_id' not in session:
-        return jsonify({"status": "error", "message": "Login is required."}), 401
     if str(session['user_id']) != str(user_id) and session.get('role') != 'Admin':
+        database.save_activity_log(session.get('user_id'), "DASHBOARD_ACCESS_DENIED", get_client_ip(), str(user_id))
         return jsonify({"status": "error", "message": "You cannot view another user's results."}), 403
 
     prediction = database.get_latest_prediction(user_id)
@@ -120,10 +164,8 @@ def get_dashboard(user_id):
     }), 200
 
 @app.route('/api/admin/analytics', methods=['GET'])
+@role_required("Admin")
 def get_admin_analytics():
-    if session.get('role') != 'Admin':
-        return jsonify({"status": "error", "message": "Admin access is required."}), 403
-
     stats = database.get_platform_averages()
     all_users = database.get_all_user_results()
     
@@ -133,6 +175,97 @@ def get_admin_analytics():
         "chart_data_averages": stats['averages'],  
         "all_user_records": all_users             
     }), 200
+
+@app.route('/api/admin/activity-logs', methods=['GET'])
+@role_required("Admin")
+def get_admin_activity_logs():
+    return jsonify({
+        "status": "success",
+        "logs": database.get_activity_logs()
+    }), 200
+
+@app.route('/api/admin/users', methods=['GET'])
+@role_required("Admin")
+def get_admin_users():
+    users = User.query.order_by(User.id.desc()).all()
+    return jsonify({
+        "status": "success",
+        "users": [
+            {
+                "id": user.id,
+                "email": user.email,
+                "role": user.role,
+                "status": "Active"
+            }
+            for user in users
+        ]
+    }), 200
+
+@app.route('/api/admin/users/role', methods=['POST'])
+@role_required("Admin")
+def update_user_role():
+    data = request.get_json(silent=True) or {}
+    email = str(data.get("email", "")).strip().lower()
+    role = str(data.get("role", "")).strip()
+    allowed_roles = {"Candidate", "Company", "Admin"}
+
+    if not email or role not in allowed_roles:
+        return jsonify({"status": "error", "message": "Valid email and role are required."}), 400
+
+    user = User.query.filter_by(email=email).first()
+    if not user:
+        return jsonify({"status": "error", "message": "User not found."}), 404
+
+    old_role = user.role
+    user.role = role
+    db.session.commit()
+    database.save_activity_log(session.get("user_id"), "ROLE_UPDATED", get_client_ip(), f"{email}: {old_role} -> {role}")
+
+    return jsonify({
+        "status": "success",
+        "message": f"{email} is now assigned to {role}.",
+        "user": {
+            "id": user.id,
+            "email": user.email,
+            "role": user.role
+        }
+    }), 200
+
+@app.route('/api/company/candidates', methods=['GET'])
+@role_required("Company", "Admin")
+def get_company_candidates():
+    records = database.get_all_user_results()
+    candidates = []
+    trait_names = ["openness", "conscientiousness", "extraversion", "agreeableness", "neuroticism"]
+    for record in records:
+        scores = {trait: int(round(float(record[trait]) * 100)) for trait in trait_names}
+        dominant = max(scores, key=scores.get)
+        candidates.append({
+            "id": record["user_id"],
+            "name": f"Candidate {record['user_id']}",
+            "role": "Assessment profile",
+            "dominant": dominant,
+            "scores": scores,
+            "calculated_at": record["calculated_at"]
+        })
+    return jsonify({"status": "success", "candidates": candidates}), 200
+
+@app.route('/api/company/matches', methods=['POST'])
+@role_required("Company", "Admin")
+def generate_company_matches():
+    data = request.get_json(silent=True) or {}
+    preferred = data.get("preferred_traits", [])
+    if not isinstance(preferred, list) or not preferred:
+        preferred = ["conscientiousness", "openness"]
+
+    candidates_response = get_company_candidates()[0].get_json()
+    candidates = candidates_response.get("candidates", [])
+    for candidate in candidates:
+        values = [candidate["scores"].get(trait, 0) for trait in preferred]
+        candidate["match"] = int(round(sum(values) / len(values))) if values else 0
+    candidates.sort(key=lambda item: item["match"], reverse=True)
+    database.save_activity_log(session.get("user_id"), "MATCHES_GENERATED", get_client_ip(), ",".join(preferred))
+    return jsonify({"status": "success", "matches": candidates}), 200
 
 FRONTEND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "frontend")
 
@@ -150,7 +283,12 @@ def frontend_pages(page_name):
 
 
 @app.route('/view-dashboard/<user_id>', methods=['GET'])
+@login_required
 def view_dashboard_graph(user_id):
+    if str(session['user_id']) != str(user_id) and session.get('role') != 'Admin':
+        database.save_activity_log(session.get('user_id'), "DASHBOARD_PAGE_ACCESS_DENIED", get_client_ip(), str(user_id))
+        return "<h1 style='font-family:sans-serif; text-align:center; padding:50px;'>Access denied.</h1>", 403
+
     prediction = database.get_latest_prediction(user_id)
     if not prediction:
         return f"<h1 style='font-family:sans-serif; text-align:center; padding:50px;'>Error: No records found for '{user_id}'.</h1>", 404

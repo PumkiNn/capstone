@@ -1,15 +1,14 @@
 import sqlite3
+from datetime import datetime, timezone
 
 DB_NAME = "trait_tracker.db"
 
 def get_db_connection():
-    """Establishes connection with SQLite database."""
     conn = sqlite3.connect(DB_NAME)
     conn.row_factory = sqlite3.Row
     return conn
 
 def init_db():
-    """Initializes tables for storing survey answers and ML analytics results."""
     conn = get_db_connection()
     cursor = conn.cursor()
     
@@ -45,13 +44,35 @@ def init_db():
             accepted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS activity_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT,
+            event_type TEXT NOT NULL,
+            ip_address TEXT,
+            details TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS password_reset_tokens (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL,
+            email TEXT NOT NULL,
+            token_hash TEXT NOT NULL UNIQUE,
+            expires_at TEXT NOT NULL,
+            used_at TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
     
     conn.commit()
     conn.close()
     print("[INFO] Database initialized. Ready to process traits.")
 
 def save_survey_response(user_id, raw_responses_str):
-    """Saves the raw string of user survey answers."""
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(
@@ -62,7 +83,6 @@ def save_survey_response(user_id, raw_responses_str):
     conn.close()
 
 def save_prediction_results(user_id, o, c, e, a, n, career_txt, personal_txt):
-    """Stores continuous OCEAN percentage scores and analytical summaries."""
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(
@@ -75,7 +95,6 @@ def save_prediction_results(user_id, o, c, e, a, n, career_txt, personal_txt):
     conn.close()
 
 def save_consent_record(user_id, policy_version):
-    """Stores an auditable consent acceptance for the current user."""
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(
@@ -85,8 +104,17 @@ def save_consent_record(user_id, policy_version):
     conn.commit()
     conn.close()
 
+def save_activity_log(user_id, event_type, ip_address="", details=""):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "INSERT INTO activity_logs (user_id, event_type, ip_address, details) VALUES (?, ?, ?, ?)",
+        (str(user_id) if user_id is not None else None, event_type, ip_address, details)
+    )
+    conn.commit()
+    conn.close()
+
 def get_latest_prediction(user_id):
-    """Fetches the newest test record to populate the user dashboard."""
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(
@@ -97,12 +125,7 @@ def get_latest_prediction(user_id):
     conn.close()
     return dict(row) if row else None
 
-# ==========================================
-# NEW: SUPERVISOR/ADMIN ANALYTICS FUNCTIONS
-# ==========================================
-
 def get_all_user_results():
-    """Fetches every personality test log recorded in the system for the Admin table."""
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("SELECT id, user_id, openness, conscientiousness, extraversion, agreeableness, neuroticism, calculated_at FROM prediction_results ORDER BY calculated_at DESC")
@@ -111,7 +134,6 @@ def get_all_user_results():
     return [dict(row) for row in rows]
 
 def get_platform_averages():
-    """Uses native SQL aggregation to compute the average scores across all users for graphing."""
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("""
@@ -139,3 +161,51 @@ def get_platform_averages():
             }
         }
     return {"total_submissions": 0, "averages": {"openness": 0, "conscientiousness": 0, "extraversion": 0, "agreeableness": 0, "neuroticism": 0}}
+
+def get_activity_logs(limit=50):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT user_id, event_type, ip_address, details, created_at FROM activity_logs ORDER BY created_at DESC LIMIT ?",
+        (limit,)
+    )
+    rows = cursor.fetchall()
+    conn.close()
+    return [dict(row) for row in rows]
+
+def save_password_reset_token(user_id, email, token_hash, expires_at):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "INSERT INTO password_reset_tokens (user_id, email, token_hash, expires_at) VALUES (?, ?, ?, ?)",
+        (str(user_id), email, token_hash, expires_at)
+    )
+    conn.commit()
+    conn.close()
+
+def get_valid_password_reset_token(token_hash):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT * FROM password_reset_tokens WHERE token_hash = ? AND used_at IS NULL LIMIT 1",
+        (token_hash,)
+    )
+    row = cursor.fetchone()
+    conn.close()
+    if not row:
+        return None
+    record = dict(row)
+    expires_at = datetime.fromisoformat(record["expires_at"])
+    if expires_at <= datetime.now(timezone.utc):
+        return None
+    return record
+
+def mark_password_reset_token_used(token_hash):
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute(
+        "UPDATE password_reset_tokens SET used_at = CURRENT_TIMESTAMP WHERE token_hash = ?",
+        (token_hash,)
+    )
+    conn.commit()
+    conn.close()

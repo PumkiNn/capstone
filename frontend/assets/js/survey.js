@@ -61,7 +61,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
       startButton.disabled = true;
       try {
-        const response = await fetch("/api/consent", {
+        const response = await TraitTracker.secureFetch("/api/consent", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ accepted: true })
@@ -162,7 +162,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     submitButton.disabled = true;
     TraitTracker.qs(".spinner-border", submitButton).classList.remove("d-none");
     try {
-      const response = await fetch("/api/submit-survey", {
+      const response = await TraitTracker.secureFetch("/api/submit-survey", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ answers })

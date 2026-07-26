@@ -32,6 +32,40 @@ const TraitTracker = (() => {
   const sanitize = (value) => String(value ?? "").replace(/[<>"'`]/g, "");
   const qs = (selector, root = document) => root.querySelector(selector);
   const qsa = (selector, root = document) => [...root.querySelectorAll(selector)];
+  let csrfToken = "";
+
+  function apiUrl(path) {
+    if (/^https?:\/\//.test(path)) return path;
+    const localHosts = ["127.0.0.1", "localhost", ""];
+    const isLocal = localHosts.includes(window.location.hostname);
+    const isFlask = window.location.port === "5000";
+    if (isLocal && !isFlask) return `http://127.0.0.1:5000${path}`;
+    return path;
+  }
+
+  async function getCsrfToken(force = false) {
+    if (csrfToken && !force) return csrfToken;
+    const response = await fetch(apiUrl("/api/security/csrf-token"), { credentials: "include" });
+    if (!response.ok) throw new Error("Security token could not be created. Please make sure the backend server is running.");
+    const payload = await response.json();
+    csrfToken = payload.csrf_token || "";
+    return csrfToken;
+  }
+
+  async function secureFetch(url, options = {}) {
+    const method = (options.method || "GET").toUpperCase();
+    const headers = { ...(options.headers || {}) };
+    if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+      headers["X-CSRF-Token"] = await getCsrfToken();
+    }
+    const target = apiUrl(url);
+    const response = await fetch(target, { ...options, headers, credentials: "include" });
+    if (response.status === 403 && !["GET", "HEAD", "OPTIONS"].includes(method)) {
+      headers["X-CSRF-Token"] = await getCsrfToken(true);
+      return fetch(target, { ...options, headers, credentials: "include" });
+    }
+    return response;
+  }
 
   function getStoredUser() {
     const fallback = { id: "user", name: "Elena Rivera", email: "candidate@traittracker.edu", role: "Candidate", scores: baselineScores };
@@ -115,7 +149,7 @@ const TraitTracker = (() => {
     navContainer.appendChild(account);
     qs("[data-logout]", account)?.addEventListener("click", async () => {
       try {
-        await fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" } });
+        await secureFetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirm: true }) });
       } catch {}
       setAuthenticated(false);
       localStorage.removeItem("ttUser");
@@ -215,10 +249,11 @@ const TraitTracker = (() => {
 
   function passwordStrength(password) {
     let score = 0;
-    if (password.length >= 8) score += 25;
-    if (/[A-Z]/.test(password)) score += 25;
-    if (/[0-9]/.test(password)) score += 25;
-    if (/[^A-Za-z0-9]/.test(password)) score += 25;
+    if (password.length >= 8) score += 20;
+    if (/[A-Z]/.test(password)) score += 20;
+    if (/[a-z]/.test(password)) score += 20;
+    if (/[0-9]/.test(password)) score += 20;
+    if (/[^A-Za-z0-9]/.test(password)) score += 20;
     return score;
   }
 
@@ -233,7 +268,7 @@ const TraitTracker = (() => {
           bar.style.width = `${score}%`;
           bar.style.background = score < 50 ? "var(--tt-danger)" : score < 75 ? "var(--tt-warning)" : "var(--tt-success)";
         }
-        if (output) output.textContent = score < 50 ? "Weak" : score < 75 ? "Moderate" : "Strong";
+        if (output) output.textContent = score < 50 ? "Weak" : score < 100 ? "Almost there" : "Strong";
       });
     });
   }
@@ -440,6 +475,8 @@ const TraitTracker = (() => {
     buildBar,
     buildLine,
     buildComparison,
-    buildHistory
+    buildHistory,
+    secureFetch,
+    apiUrl
   };
 })();
