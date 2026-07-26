@@ -17,6 +17,25 @@ document.addEventListener("DOMContentLoaded", async () => {
     "I spend a lot of time overthinking past mistakes or worrying about the future."
   ];
   const reverseScored = new Set([1, 4, 7, 10, 13]);
+  const journeyZones = [
+    { title: "Thinking style", text: "Ideas, curiosity, routines", icon: "O", color: "openness" },
+    { title: "Planning style", text: "Focus, details, follow-through", icon: "C", color: "conscientiousness" },
+    { title: "Social energy", text: "Groups, conversation, confidence", icon: "E", color: "extraversion" },
+    { title: "Collaboration", text: "Trust, support, harmony", icon: "A", color: "agreeableness" },
+    { title: "Stress response", text: "Pressure, calm, reflection", icon: "N", color: "neuroticism" }
+  ];
+  const stepCopy = [
+    { title: "Thinking style", text: "Explore how you approach ideas, routines, and follow-through.", badge: "Idea Explorer" },
+    { title: "Social energy", text: "Notice how you communicate, participate, and support others.", badge: "Connection Builder" },
+    { title: "Stress response", text: "Finish with emotional patterns, pressure, and recovery.", badge: "Profile Complete" }
+  ];
+  const responseLabels = {
+    5: "Strongly agree",
+    4: "Agree",
+    3: "Neutral",
+    2: "Disagree",
+    1: "Strongly disagree"
+  };
   const consentCheck = TraitTracker.qs("#consentCheck");
   const startButton = TraitTracker.qs("#startAssessment");
   const surveyForm = TraitTracker.qs("#surveyForm");
@@ -88,11 +107,28 @@ document.addEventListener("DOMContentLoaded", async () => {
     return;
   }
 
+  const milestoneHost = TraitTracker.qs("#journeyMilestones");
+  if (milestoneHost) {
+    milestoneHost.innerHTML = journeyZones.map((zone, index) => `
+      <div class="journey-milestone" data-zone="${index}">
+        <span class="journey-node journey-${zone.color}">${zone.icon}</span>
+        <div><strong>${zone.title}</strong><small>${zone.text}</small></div>
+      </div>`).join("");
+  }
+
   ["step1Questions", "step2Questions", "step3Questions"].forEach((hostId, stepIndex) => {
     const host = TraitTracker.qs(`#${hostId}`);
     host.innerHTML = questions.slice(stepIndex * 5, stepIndex * 5 + 5).map((text, index) => {
       const number = stepIndex * 5 + index + 1;
-      return `<div class="question-block mb-4"><p id="q${number}Text" class="fw-semibold">${number}. ${text}</p><div class="likert-grid" role="radiogroup" aria-labelledby="q${number}Text" aria-required="true">${[5, 4, 3, 2, 1].map((value) => `<input id="q${number}_${value}" name="q${number}" value="${value}" type="radio"><label for="q${number}_${value}" aria-label="${value} out of 5">${value}</label>`).join("")}</div></div>`;
+      const zone = journeyZones[Math.floor((number - 1) / 3)];
+      return `<div class="question-block journey-question-card mb-4" data-question-index="${number - 1}">
+        <div class="question-card-top">
+          <span class="question-zone journey-${zone.color}">${zone.title}</span>
+          <span class="question-count">${number} / ${questions.length}</span>
+        </div>
+        <p id="q${number}Text" class="question-title">${text}</p>
+        <div class="likert-grid gamified-likert" role="radiogroup" aria-labelledby="q${number}Text" aria-required="true">${[1, 2, 3, 4, 5].map((value) => `<input id="q${number}_${value}" name="q${number}" value="${value}" type="radio"><label class="likert-${value}" for="q${number}_${value}" aria-label="${responseLabels[value]}">${value}<span>${responseLabels[value]}</span></label>`).join("")}</div>
+      </div>`;
     }).join("");
   });
 
@@ -111,6 +147,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     steps.forEach((step, index) => step.classList.toggle("active", index === activeStep));
     const answered = TraitTracker.qsa("input[type='radio']:checked", surveyForm).length;
     const percent = Math.round((answered / questions.length) * 100);
+    const activeCopy = stepCopy[activeStep];
     TraitTracker.qs("#completionPercent").textContent = `${percent}%`;
     TraitTracker.qs("#surveyProgress").style.width = `${percent}%`;
     TraitTracker.qs("#surveyProgressTrack").setAttribute("aria-valuenow", percent);
@@ -118,6 +155,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     TraitTracker.qs("#prevStep").disabled = activeStep === 0;
     TraitTracker.qs("#nextStep").classList.toggle("d-none", activeStep === steps.length - 1);
     TraitTracker.qs("#submitSurvey").classList.toggle("d-none", activeStep !== steps.length - 1);
+    TraitTracker.qs("#activeZoneTitle").textContent = activeCopy.title;
+    TraitTracker.qs("#activeZoneText").textContent = activeCopy.text;
+    TraitTracker.qs("#sectionBadgeIcon").textContent = activeStep + 1;
+    TraitTracker.qs("#sectionBadgeTitle").textContent = activeCopy.badge;
+    TraitTracker.qs("#sectionBadgeText").textContent = activeStep === 0 ? "Start by exploring how you approach ideas and routines." : activeStep === 1 ? "You are halfway through the personality journey." : "Final zone. Your report is almost ready.";
+    TraitTracker.qsa(".journey-milestone").forEach((node, index) => {
+      const zoneAnswered = TraitTracker.qsa(`.journey-question-card[data-question-index='${index * 3}'] input[type='radio']:checked, .journey-question-card[data-question-index='${index * 3 + 1}'] input[type='radio']:checked, .journey-question-card[data-question-index='${index * 3 + 2}'] input[type='radio']:checked`, surveyForm).length;
+      node.classList.toggle("completed", zoneAnswered === 3);
+      node.classList.toggle("active", Math.floor((activeStep * 5) / 3) === index || (activeStep === 2 && index >= 3));
+    });
   };
 
   const currentStepValid = () => {
@@ -197,7 +244,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       localStorage.removeItem("ttSurveyDraft");
       TraitTracker.applyTheme(scores);
       TraitTracker.showToast("Assessment securely saved. Your report is ready.", "success");
-      setTimeout(() => window.location.href = "results.html", 600);
+      TraitTracker.qs("#resultReveal")?.classList.remove("d-none");
+      setTimeout(() => window.location.href = "results.html", 1350);
     } catch (error) {
       submitButton.disabled = false;
       TraitTracker.qs(".spinner-border", submitButton).classList.add("d-none");
