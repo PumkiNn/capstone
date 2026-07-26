@@ -1920,14 +1920,10 @@ img.local-icon {
   border: 2px solid #fff;
   border-radius: 50%;
   bottom: -0.2rem;
-  color: #fff;
-  content: "✓";
-  font-size: 0.62rem;
+  content: "";
   height: 1.05rem;
-  line-height: 0.9rem;
   position: absolute;
   right: -0.2rem;
-  text-align: center;
   width: 1.05rem;
 }
 
@@ -2038,8 +2034,18 @@ img.local-icon {
   border: 1px solid rgba(191, 236, 228, 0.9);
   border-radius: 22px;
   box-shadow: 0 18px 42px rgba(44, 74, 71, 0.08);
-  padding: 1.35rem;
+  padding: 1.6rem;
   transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.assessment-card-deck-item {
+  display: none;
+  min-height: 30rem;
+}
+
+.assessment-card-deck-item.active {
+  animation: fadeSlideIn 240ms ease both;
+  display: block;
 }
 
 .journey-question-card:hover {
@@ -2072,74 +2078,138 @@ img.local-icon {
 
 .question-title {
   color: var(--tt-text);
-  font-size: 1.18rem;
+  font-size: clamp(1.4rem, 2.3vw, 2.05rem);
   font-weight: 800;
-  line-height: 1.4;
-  margin-bottom: 1.2rem;
+  line-height: 1.25;
+  margin-bottom: 0;
 }
 
-.gamified-likert {
-  align-items: end;
+.deck-prompt {
+  align-items: center;
+  background:
+    radial-gradient(circle at 88% 24%, rgba(167, 243, 208, 0.22), transparent 8rem),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(240, 253, 251, 0.72));
+  border: 1px solid rgba(191, 236, 228, 0.8);
+  border-radius: 24px;
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  min-height: 11rem;
+  padding: 1.25rem;
+}
+
+.deck-avatar {
+  align-items: center;
+  border-radius: 28px;
+  color: #fff;
+  display: inline-flex;
+  flex: 0 0 5.5rem;
+  font-size: 2.4rem;
+  font-weight: 900;
+  height: 5.5rem;
+  justify-content: center;
+  box-shadow: 0 18px 36px rgba(44, 74, 71, 0.14);
+  width: 5.5rem;
+}
+
+.deck-kicker {
+  color: var(--tt-muted);
+  font-size: 0.82rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.55rem;
+  text-transform: uppercase;
+}
+
+.choice-ladder {
   display: grid;
-  gap: 0.8rem;
+  gap: 0.75rem;
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
-.gamified-likert input {
+.choice-ladder input {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
 
-.gamified-likert label {
-  align-items: center;
-  aspect-ratio: 1;
-  border: 3px solid currentColor;
-  border-radius: 50%;
+.choice-tile {
+  background: rgba(255, 255, 255, 0.76);
+  border: 2px solid currentColor;
+  border-radius: 18px;
   color: var(--tt-primary);
   cursor: pointer;
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
-  font-size: 1.18rem;
+  font-size: 1rem;
   font-weight: 900;
+  gap: 0.45rem;
+  min-height: 8rem;
+  padding: 1rem 0.75rem;
+  position: relative;
+  text-align: center;
+  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.choice-tile strong {
+  align-items: center;
+  background: currentColor;
+  border-radius: 50%;
+  color: #fff;
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: 1.2rem;
+  height: 2.35rem;
   justify-content: center;
   margin-inline: auto;
-  max-width: 5.6rem;
-  position: relative;
-  transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
-  width: 100%;
+  width: 2.35rem;
 }
 
-.gamified-likert label span {
-  color: var(--tt-muted);
-  font-size: 0.64rem;
+.choice-tile span {
+  color: var(--tt-text);
+  font-size: 0.82rem;
   font-weight: 800;
-  line-height: 1.1;
-  margin-top: 0.3rem;
-  max-width: 4.4rem;
-  text-align: center;
+  line-height: 1.2;
 }
 
-.gamified-likert .likert-1 { color: #8b5cf6; }
-.gamified-likert .likert-2 { color: #60a5fa; }
-.gamified-likert .likert-3 { color: #94a3b8; }
-.gamified-likert .likert-4 { color: #fb923c; }
-.gamified-likert .likert-5 { color: #34d399; }
+.choice-ladder .likert-1 { color: #8b5cf6; }
+.choice-ladder .likert-2 { color: #60a5fa; }
+.choice-ladder .likert-3 { color: #94a3b8; }
+.choice-ladder .likert-4 { color: #fb923c; }
+.choice-ladder .likert-5 { color: #34d399; }
 
-.gamified-likert input:checked + label {
-  background: currentColor;
+.choice-ladder input:checked + label {
+  background: color-mix(in srgb, currentColor 14%, white);
   box-shadow: 0 16px 30px color-mix(in srgb, currentColor 26%, transparent);
-  transform: translateY(-0.28rem) scale(1.04);
+  transform: translateY(-0.35rem);
 }
 
-.gamified-likert input:checked + label,
-.gamified-likert input:checked + label span {
-  color: #fff;
+.choice-ladder input:checked + label::after {
+  background: #10b981;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  content: "";
+  height: 1.55rem;
+  position: absolute;
+  right: 0.65rem;
+  top: 0.65rem;
+  width: 1.55rem;
 }
 
-.gamified-likert input:focus-visible + label {
+.choice-ladder input:focus-visible + label {
   outline: 3px solid rgba(52, 211, 153, 0.4);
   outline-offset: 4px;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .result-reveal {
@@ -2679,6 +2749,34 @@ img.local-icon {
   .chart-shell-wide,
   .chart-shell-history {
     height: 18rem;
+  }
+
+  .deck-prompt {
+    align-items: flex-start;
+    flex-direction: column;
+    min-height: auto;
+  }
+
+  .deck-avatar {
+    flex-basis: 4rem;
+    font-size: 1.7rem;
+    height: 4rem;
+    width: 4rem;
+  }
+
+  .choice-ladder {
+    grid-template-columns: 1fr;
+  }
+
+  .choice-tile {
+    align-items: center;
+    flex-direction: row;
+    min-height: auto;
+    text-align: left;
+  }
+
+  .assessment-card-deck-item {
+    min-height: auto;
   }
 
   .trait-interpretation-grid article {
