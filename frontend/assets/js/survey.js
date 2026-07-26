@@ -18,9 +18,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   ];
   const reverseScored = new Set([1, 4, 7, 10, 13]);
   const sections = [
-    { title: "Thinking Patterns", text: "Ideas, routines, and follow-through", icon: "bi-lightbulb", color: "openness", reward: "Idea Scout badge" },
-    { title: "Social & Work Style", text: "Energy, planning, and collaboration", icon: "bi-people", color: "extraversion", reward: "Team Rhythm badge" },
-    { title: "Emotional Patterns", text: "Trust, support, and stress response", icon: "bi-heart-pulse", color: "agreeableness", reward: "Calm Insight badge" }
+    { title: "Thinking Patterns", text: "Ideas, routines, and follow-through", icon: "bi-lightbulb", color: "openness", reward: "Thinking Patterns badge" },
+    { title: "Social & Work Style", text: "Energy, planning, and collaboration", icon: "bi-people", color: "extraversion", reward: "Social & Work Style badge" },
+    { title: "Emotional Patterns", text: "Trust, support, and stress response", icon: "bi-heart-pulse", color: "agreeableness", reward: "Emotional Patterns badge" }
   ];
   const traitMeta = [
     { label: "Openness", icon: "bi-palette", color: "openness" },
@@ -126,6 +126,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       </div>`).join("");
   }
 
+  const sectionBadges = TraitTracker.qs("#sectionBadges");
+  if (sectionBadges) {
+    sectionBadges.innerHTML = sections.map((section, index) => `
+      <span class="section-badge locked" data-section-badge="${index}">
+        <i class="bi ${section.icon}" aria-hidden="true"></i>${section.title}
+      </span>`).join("");
+  }
+
   const profileDots = TraitTracker.qs("#profileDots");
   if (profileDots) {
     profileDots.innerHTML = ["O", "C", "E", "A", "N"].map((letter, index) => `<span data-dot="${index}">${letter}</span>`).join("");
@@ -179,16 +187,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     const currentSection = sections[activeStep];
     const remaining = Math.max(5 - currentSectionAnswered, 0);
     TraitTracker.qs("#missionTitle").textContent = currentSection.title;
-    TraitTracker.qs("#missionText").textContent = remaining === 0 ? `${currentSection.reward} unlocked. Move to the next mission.` : `Answer ${remaining} more ${remaining === 1 ? "card" : "cards"} to unlock ${currentSection.reward}.`;
+    TraitTracker.qs("#missionText").textContent = remaining === 0 ? `${currentSection.reward} earned. Continue when you are ready.` : `${remaining} ${remaining === 1 ? "response" : "responses"} left to complete ${currentSection.title}.`;
     TraitTracker.qs("#missionCount").textContent = `${currentSectionAnswered} / 5`;
     TraitTracker.qs("#missionRemaining").textContent = remaining === 0 ? "Unlocked" : `${remaining} left`;
     TraitTracker.qs("#missionIcon").className = `bi ${currentSection.icon}`;
     const nextIncomplete = sections.find((section, index) => TraitTracker.qsa("input[type='radio']:checked", steps[index]).length < 5);
-    TraitTracker.qs("#nextUnlock").textContent = nextIncomplete ? `Next unlock: ${nextIncomplete.title}` : "All missions unlocked";
+    TraitTracker.qs("#nextUnlock").textContent = nextIncomplete ? `Next badge: ${nextIncomplete.title}` : "All section badges earned";
     TraitTracker.qsa(".journey-step").forEach((item, index) => {
       const sectionAnswered = TraitTracker.qsa("input[type='radio']:checked", steps[index]).length;
       item.classList.toggle("active", index === activeStep);
       item.classList.toggle("complete", sectionAnswered === 5);
+      TraitTracker.qs(`[data-section-badge='${index}']`)?.classList.toggle("locked", sectionAnswered !== 5);
     });
     TraitTracker.qsa("#profileDots span").forEach((dot, index) => {
       const traitAnswered = TraitTracker.qsa(`.assessment-question-card[data-question-index='${index * 3}'] input[type='radio']:checked, .assessment-question-card[data-question-index='${index * 3 + 1}'] input[type='radio']:checked, .assessment-question-card[data-question-index='${index * 3 + 2}'] input[type='radio']:checked`, surveyForm).length;
@@ -203,7 +212,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       input.checked = false;
     });
     activeStep = 0;
-    TraitTracker.qs("#autoSaveStatus").innerHTML = '<i class="bi bi-cloud" aria-hidden="true"></i> Draft cleared';
+    TraitTracker.qs("#autoSaveStatus").innerHTML = '<i class="bi bi-cloud" aria-hidden="true"></i> Saved responses cleared';
     updateProgress();
     TraitTracker.showToast("Saved draft cleared. You can start fresh.", "success");
     surveyForm.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -233,7 +242,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   TraitTracker.qs("#nextStep").addEventListener("click", () => {
     if (!currentStepValid()) return;
-    TraitTracker.showToast(`${sections[activeStep].title} complete. Next section unlocked.`, "success");
+    TraitTracker.showToast(`${sections[activeStep].reward} earned.`, "success");
     activeStep = Math.min(activeStep + 1, steps.length - 1);
     updateProgress();
     surveyForm.scrollIntoView({ behavior: "smooth", block: "start" });

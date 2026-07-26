@@ -31,12 +31,13 @@
               <div class="quest-summary-top">
                 <span class="quest-token" aria-hidden="true"><i class="bi bi-gem"></i></span>
                 <div>
-                  <strong>Insight XP</strong>
-                  <small id="nextUnlock">First unlock: Thinking Patterns</small>
+                  <strong>Insight Points</strong>
+                  <small id="nextUnlock">Next badge: Thinking Patterns</small>
                 </div>
                 <b id="xpScore">0 / 150</b>
               </div>
               <div class="xp-track" aria-hidden="true"><span id="xpProgress"></span></div>
+              <div id="sectionBadges" class="section-badges" aria-label="Section badges"></div>
             </div>
             <div class="profile-builder mt-4" aria-label="Profile building progress">
               <div class="profile-builder-title">
@@ -55,9 +56,9 @@
             <div class="mission-card" aria-live="polite">
               <div class="mission-icon" aria-hidden="true"><i id="missionIcon" class="bi bi-lightbulb"></i></div>
               <div>
-                <p class="eyebrow mb-1">Current mission</p>
+                <p class="eyebrow mb-1">Current section</p>
                 <h2 id="missionTitle" class="h4 mb-1">Thinking Patterns</h2>
-                <p id="missionText" class="text-muted mb-0">Answer 5 cards to unlock the next section.</p>
+                <p id="missionText" class="text-muted mb-0">Complete 5 responses to earn this section badge.</p>
               </div>
               <div class="mission-counter">
                 <strong id="missionCount">0 / 5</strong>
