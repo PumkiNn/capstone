@@ -13,75 +13,35 @@
   <nav class="navbar navbar-expand-lg sticky-top" aria-label="Primary navigation">
     <div class="container"><a class="navbar-brand" href="index.html"><img class="brand-logo" src="assets/images/traittracker-logo-hd.png" alt="">TraitTracker</a><div class="ms-auto d-flex gap-2"><a class="btn btn-outline-primary" href="consent.html">Privacy</a><a class="btn btn-primary" href="candidate-dashboard.html">Dashboard</a></div></div>
   </nav>
-  <main id="main" class="app-shell assessment-world">
+  <main id="main" class="app-shell">
     <div class="container">
-      <form id="surveyForm" class="assessment-game-shell" novalidate>
-        <section class="game-panel game-question-panel">
-          <div class="game-panel-title">
-            <span class="game-number">1</span>
-            <div>
-              <p class="eyebrow mb-1">Question Journey</p>
-              <h1 class="h3 mb-0">Choose your response</h1>
-            </div>
-          </div>
-          <div class="game-progress-card">
-            <div class="d-flex justify-content-between small fw-semibold"><span id="stepCounter">Question 1 of 15</span><span id="completionPercent">0%</span></div>
+      <div class="row g-4">
+        <aside class="col-lg-4">
+          <div class="tt-card position-sticky" style="top: 6rem;">
+            <p class="eyebrow">Big Five Survey</p>
+            <h1 class="h3">Personality Assessment</h1>
+            <p class="text-muted">Answer all 15 statements honestly using the agreement scale. Five negatively worded items are reverse-scored automatically.</p>
+            <div class="d-flex justify-content-between small fw-semibold"><span id="stepCounter">Step 1 of 3</span><span id="completionPercent">0%</span></div>
             <div id="surveyProgressTrack" class="progress mt-2" role="progressbar" aria-label="Survey completion" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><div id="surveyProgress" class="progress-bar" style="width:0"></div></div>
             <p id="autoSaveStatus" class="small text-muted mt-3 mb-0" aria-live="polite"><i class="bi bi-cloud" aria-hidden="true"></i> Waiting for first answer</p>
+            <div class="privacy-note mt-4 small"><i class="bi bi-shield-check me-1" aria-hidden="true"></i> Login and server-verified privacy consent are required before answers can be submitted.</div>
           </div>
-          <div class="survey-step active"><div id="questionDeck"></div></div>
-          <div class="game-actions">
-            <button id="prevStep" class="btn btn-outline-secondary" type="button"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Previous</button>
-            <button id="nextStep" class="btn btn-primary" type="button">Next<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
-            <button id="submitSurvey" class="btn btn-primary d-none" type="submit"><span class="button-label"><i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Submit assessment</span><span class="spinner-border spinner-border-sm ms-2 d-none" aria-hidden="true"></span></button>
-          </div>
-        </section>
-        <section class="game-panel game-map-panel">
-          <div class="game-panel-title">
-            <span class="game-number">2</span>
-            <div>
-              <p class="eyebrow mb-1">Milestone unlocked</p>
-              <h2 class="h4 mb-0" id="activeZoneTitle">Thinking style</h2>
+        </aside>
+        <section class="col-lg-8">
+          <form id="surveyForm" class="glass-card p-4" novalidate>
+            <div class="survey-step active"><h2 class="h4">Ideas and daily habits</h2><div id="step1Questions"></div></div>
+            <div class="survey-step"><h2 class="h4">Work and social energy</h2><div id="step2Questions"></div></div>
+            <div class="survey-step"><h2 class="h4">Relationships and emotional patterns</h2><div id="step3Questions"></div></div>
+            <div class="d-flex justify-content-between border-top pt-4">
+              <button id="prevStep" class="btn btn-outline-secondary" type="button"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Previous</button>
+              <button id="nextStep" class="btn btn-primary" type="button">Next<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
+              <button id="submitSurvey" class="btn btn-primary d-none" type="submit"><span class="button-label"><i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Submit assessment</span><span class="spinner-border spinner-border-sm ms-2 d-none" aria-hidden="true"></span></button>
             </div>
-          </div>
-          <p id="activeZoneText" class="text-muted">Ideas, curiosity, routines</p>
-          <div id="journeyMilestones" class="journey-milestones" aria-label="Assessment journey milestones"></div>
+          </form>
         </section>
-        <section class="game-panel game-badge-panel">
-          <div class="game-panel-title">
-            <span class="game-number">3</span>
-            <h2 class="h4 mb-0">Badge progress</h2>
-          </div>
-          <div class="journey-badge">
-            <span id="sectionBadgeIcon" aria-hidden="true">1</span>
-            <div>
-              <strong id="sectionBadgeTitle">Thinking style</strong>
-              <p id="sectionBadgeText" class="mb-0">Start by exploring how you approach ideas and routines.</p>
-            </div>
-          </div>
-          <div id="badgeShelf" class="badge-shelf" aria-label="Trait badge shelf"></div>
-        </section>
-        <section class="game-panel game-profile-panel">
-          <div class="game-panel-title">
-            <span class="game-number">4</span>
-            <h2 class="h4 mb-0">Your profile is taking shape</h2>
-          </div>
-          <div class="profile-build-orbit" aria-hidden="true">
-            <span>O</span><span>C</span><span>E</span><strong>T</strong><span>A</span><span>N</span>
-          </div>
-          <div class="privacy-note small"><i class="bi bi-shield-check me-1" aria-hidden="true"></i> Login and server-verified privacy consent are required before answers can be submitted.</div>
-        </section>
-      </form>
+      </div>
     </div>
   </main>
-  <div id="resultReveal" class="result-reveal d-none" role="status" aria-live="polite">
-    <div class="result-reveal-card">
-      <div class="profile-orb" aria-hidden="true"></div>
-      <h2>Your profile is taking shape</h2>
-      <p>Mapping response patterns, preparing charts, and personalizing your dashboard.</p>
-      <div class="reveal-steps"><span>Responses saved</span><span>Model ready</span><span>Report building</span></div>
-    </div>
-  </div>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="assets/js/app.js"></script><script src="assets/js/survey.js"></script>
 </body>
