@@ -13,22 +13,27 @@
   <nav class="navbar navbar-expand-lg sticky-top" aria-label="Primary navigation">
     <div class="container"><a class="navbar-brand" href="index.html"><img class="brand-logo" src="assets/images/traittracker-logo-hd.png" alt="">TraitTracker</a><div class="ms-auto d-flex gap-2"><a class="btn btn-outline-primary" href="consent.html">Privacy</a><a class="btn btn-primary" href="candidate-dashboard.html">Dashboard</a></div></div>
   </nav>
-  <main id="main" class="app-shell">
+  <main id="main" class="app-shell assessment-enhanced">
     <div class="container">
       <div class="row g-4">
         <aside class="col-lg-4">
-          <div class="tt-card position-sticky" style="top: 6rem;">
+          <div class="tt-card assessment-side-panel position-sticky" style="top: 6rem;">
             <p class="eyebrow">Big Five Survey</p>
             <h1 class="h3">Personality Assessment</h1>
             <p class="text-muted">Answer all 15 statements honestly using the agreement scale. Five negatively worded items are reverse-scored automatically.</p>
             <div class="d-flex justify-content-between small fw-semibold"><span id="stepCounter">Step 1 of 3</span><span id="completionPercent">0%</span></div>
             <div id="surveyProgressTrack" class="progress mt-2" role="progressbar" aria-label="Survey completion" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><div id="surveyProgress" class="progress-bar" style="width:0"></div></div>
             <p id="autoSaveStatus" class="small text-muted mt-3 mb-0" aria-live="polite"><i class="bi bi-cloud" aria-hidden="true"></i> Waiting for first answer</p>
+            <div class="profile-builder mt-4" aria-label="Profile building progress">
+              <div class="profile-core" aria-hidden="true"><i class="bi bi-stars"></i></div>
+              <div id="profileDots" class="profile-dots"></div>
+            </div>
             <div class="privacy-note mt-4 small"><i class="bi bi-shield-check me-1" aria-hidden="true"></i> Login and server-verified privacy consent are required before answers can be submitted.</div>
           </div>
         </aside>
         <section class="col-lg-8">
-          <form id="surveyForm" class="glass-card p-4" novalidate>
+          <form id="surveyForm" class="glass-card assessment-form p-4" novalidate>
+            <div id="assessmentJourney" class="assessment-journey" aria-label="Assessment sections"></div>
             <div class="survey-step active"><h2 class="h4">Ideas and daily habits</h2><div id="step1Questions"></div></div>
             <div class="survey-step"><h2 class="h4">Work and social energy</h2><div id="step2Questions"></div></div>
             <div class="survey-step"><h2 class="h4">Relationships and emotional patterns</h2><div id="step3Questions"></div></div>
