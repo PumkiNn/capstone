@@ -17,35 +17,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     "I spend a lot of time overthinking past mistakes or worrying about the future."
   ];
   const reverseScored = new Set([1, 4, 7, 10, 13]);
-  const sections = [
-    { title: "Thinking Patterns", text: "Ideas, routines, and follow-through", icon: "bi-lightbulb", color: "openness", reward: "Thinking Patterns badge" },
-    { title: "Social & Work Style", text: "Energy, planning, and collaboration", icon: "bi-people", color: "extraversion", reward: "Social & Work Style badge" },
-    { title: "Emotional Patterns", text: "Trust, support, and stress response", icon: "bi-heart-pulse", color: "agreeableness", reward: "Emotional Patterns badge" }
-  ];
-  const traitMeta = [
-    { label: "Openness", icon: "bi-palette", color: "openness" },
-    { label: "Openness", icon: "bi-palette", color: "openness" },
-    { label: "Openness", icon: "bi-palette", color: "openness" },
-    { label: "Conscientiousness", icon: "bi-list-check", color: "conscientiousness" },
-    { label: "Conscientiousness", icon: "bi-list-check", color: "conscientiousness" },
-    { label: "Conscientiousness", icon: "bi-list-check", color: "conscientiousness" },
-    { label: "Extraversion", icon: "bi-megaphone", color: "extraversion" },
-    { label: "Extraversion", icon: "bi-megaphone", color: "extraversion" },
-    { label: "Extraversion", icon: "bi-megaphone", color: "extraversion" },
-    { label: "Agreeableness", icon: "bi-heart", color: "agreeableness" },
-    { label: "Agreeableness", icon: "bi-heart", color: "agreeableness" },
-    { label: "Agreeableness", icon: "bi-heart", color: "agreeableness" },
-    { label: "Neuroticism", icon: "bi-cloud-rain", color: "neuroticism" },
-    { label: "Neuroticism", icon: "bi-cloud-rain", color: "neuroticism" },
-    { label: "Neuroticism", icon: "bi-cloud-rain", color: "neuroticism" }
-  ];
-  const responseLabels = {
-    5: "Strongly agree",
-    4: "Agree",
-    3: "Neutral",
-    2: "Disagree",
-    1: "Strongly disagree"
-  };
   const consentCheck = TraitTracker.qs("#consentCheck");
   const startButton = TraitTracker.qs("#startAssessment");
   const surveyForm = TraitTracker.qs("#surveyForm");
@@ -117,41 +88,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     return;
   }
 
-  const journey = TraitTracker.qs("#assessmentJourney");
-  if (journey) {
-    journey.innerHTML = sections.map((section, index) => `
-      <div class="journey-step" data-step="${index}">
-        <span class="journey-step-icon trait-${section.color}"><i class="bi ${section.icon}" aria-hidden="true"></i></span>
-        <div><strong>${section.title}</strong><small>${section.text}</small></div>
-      </div>`).join("");
-  }
-
-  const sectionBadges = TraitTracker.qs("#sectionBadges");
-  if (sectionBadges) {
-    sectionBadges.innerHTML = sections.map((section, index) => `
-      <span class="section-badge locked" data-section-badge="${index}">
-        <i class="bi ${section.icon}" aria-hidden="true"></i>${section.title}
-      </span>`).join("");
-  }
-
-  const profileDots = TraitTracker.qs("#profileDots");
-  if (profileDots) {
-    profileDots.innerHTML = ["O", "C", "E", "A", "N"].map((letter, index) => `<span data-dot="${index}">${letter}</span>`).join("");
-  }
-
   ["step1Questions", "step2Questions", "step3Questions"].forEach((hostId, stepIndex) => {
     const host = TraitTracker.qs(`#${hostId}`);
     host.innerHTML = questions.slice(stepIndex * 5, stepIndex * 5 + 5).map((text, index) => {
       const number = stepIndex * 5 + index + 1;
-      const trait = traitMeta[number - 1];
-      return `<div class="question-block assessment-question-card mb-4" data-question-index="${number - 1}">
-        <div class="question-card-heading">
-          <span class="question-number">${number}</span>
-          <span class="question-trait trait-${trait.color}"><i class="bi ${trait.icon}" aria-hidden="true"></i>${trait.label}</span>
-        </div>
-        <p id="q${number}Text" class="question-text">${text}</p>
-        <div class="likert-grid" role="radiogroup" aria-labelledby="q${number}Text" aria-required="true">${[5, 4, 3, 2, 1].map((value) => `<input id="q${number}_${value}" name="q${number}" value="${value}" type="radio"><label for="q${number}_${value}" aria-label="${responseLabels[value]}"><span>${responseLabels[value]}</span></label>`).join("")}</div>
-      </div>`;
+      return `<div class="question-block mb-4"><p id="q${number}Text" class="fw-semibold">${number}. ${text}</p><div class="likert-grid" role="radiogroup" aria-labelledby="q${number}Text" aria-required="true">${[5, 4, 3, 2, 1].map((value) => `<input id="q${number}_${value}" name="q${number}" value="${value}" type="radio"><label for="q${number}_${value}" aria-label="${value} out of 5">${value}</label>`).join("")}</div></div>`;
     }).join("");
   });
 
@@ -168,55 +109,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   const updateProgress = () => {
     steps.forEach((step, index) => step.classList.toggle("active", index === activeStep));
-    TraitTracker.qsa(".assessment-question-card", surveyForm).forEach((card) => {
-      card.classList.toggle("answered", Boolean(TraitTracker.qs("input[type='radio']:checked", card)));
-    });
     const answered = TraitTracker.qsa("input[type='radio']:checked", surveyForm).length;
     const percent = Math.round((answered / questions.length) * 100);
     TraitTracker.qs("#completionPercent").textContent = `${percent}%`;
     TraitTracker.qs("#surveyProgress").style.width = `${percent}%`;
     TraitTracker.qs("#surveyProgressTrack").setAttribute("aria-valuenow", percent);
     TraitTracker.qs("#stepCounter").textContent = `Step ${activeStep + 1} of ${steps.length}`;
-    const xp = answered * 10;
-    TraitTracker.qs("#xpScore").textContent = `${xp} / 150`;
-    TraitTracker.qs("#xpProgress").style.width = `${percent}%`;
     TraitTracker.qs("#prevStep").disabled = activeStep === 0;
     TraitTracker.qs("#nextStep").classList.toggle("d-none", activeStep === steps.length - 1);
     TraitTracker.qs("#submitSurvey").classList.toggle("d-none", activeStep !== steps.length - 1);
-    const currentSectionAnswered = TraitTracker.qsa("input[type='radio']:checked", steps[activeStep]).length;
-    const currentSection = sections[activeStep];
-    const remaining = Math.max(5 - currentSectionAnswered, 0);
-    TraitTracker.qs("#missionTitle").textContent = currentSection.title;
-    TraitTracker.qs("#missionText").textContent = remaining === 0 ? `${currentSection.reward} earned. Continue when you are ready.` : `${remaining} ${remaining === 1 ? "response" : "responses"} left to complete ${currentSection.title}.`;
-    TraitTracker.qs("#missionCount").textContent = `${currentSectionAnswered} / 5`;
-    TraitTracker.qs("#missionRemaining").textContent = remaining === 0 ? "Unlocked" : `${remaining} left`;
-    TraitTracker.qs("#missionIcon").className = `bi ${currentSection.icon}`;
-    const nextIncomplete = sections.find((section, index) => TraitTracker.qsa("input[type='radio']:checked", steps[index]).length < 5);
-    TraitTracker.qs("#nextUnlock").textContent = nextIncomplete ? `Next badge: ${nextIncomplete.title}` : "All section badges earned";
-    TraitTracker.qsa(".journey-step").forEach((item, index) => {
-      const sectionAnswered = TraitTracker.qsa("input[type='radio']:checked", steps[index]).length;
-      item.classList.toggle("active", index === activeStep);
-      item.classList.toggle("complete", sectionAnswered === 5);
-      TraitTracker.qs(`[data-section-badge='${index}']`)?.classList.toggle("locked", sectionAnswered !== 5);
-    });
-    TraitTracker.qsa("#profileDots span").forEach((dot, index) => {
-      const traitAnswered = TraitTracker.qsa(`.assessment-question-card[data-question-index='${index * 3}'] input[type='radio']:checked, .assessment-question-card[data-question-index='${index * 3 + 1}'] input[type='radio']:checked, .assessment-question-card[data-question-index='${index * 3 + 2}'] input[type='radio']:checked`, surveyForm).length;
-      dot.classList.toggle("active", traitAnswered > 0);
-      dot.classList.toggle("complete", traitAnswered === 3);
-    });
   };
-
-  TraitTracker.qs("#clearDraft")?.addEventListener("click", () => {
-    localStorage.removeItem("ttSurveyDraft");
-    TraitTracker.qsa("input[type='radio']:checked", surveyForm).forEach((input) => {
-      input.checked = false;
-    });
-    activeStep = 0;
-    TraitTracker.qs("#autoSaveStatus").innerHTML = '<i class="bi bi-cloud" aria-hidden="true"></i> Saved responses cleared';
-    updateProgress();
-    TraitTracker.showToast("Saved draft cleared. You can start fresh.", "success");
-    surveyForm.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
 
   const currentStepValid = () => {
     const blocks = TraitTracker.qsa(".question-block", steps[activeStep]);
@@ -225,24 +127,18 @@ document.addEventListener("DOMContentLoaded", async () => {
     return valid;
   };
 
-  surveyForm.addEventListener("change", (event) => {
+  surveyForm.addEventListener("change", () => {
     const draft = {};
     TraitTracker.qsa("input[type='radio']:checked", surveyForm).forEach((input) => {
       draft[input.name] = Number(input.value);
     });
     localStorage.setItem("ttSurveyDraft", JSON.stringify(draft));
     TraitTracker.qs("#autoSaveStatus").innerHTML = '<i class="bi bi-cloud-check" aria-hidden="true"></i> Saved just now';
-    const changedCard = event.target.closest(".assessment-question-card");
-    if (changedCard) {
-      changedCard.classList.remove("answer-pop");
-      requestAnimationFrame(() => changedCard.classList.add("answer-pop"));
-    }
     updateProgress();
   });
 
   TraitTracker.qs("#nextStep").addEventListener("click", () => {
     if (!currentStepValid()) return;
-    TraitTracker.showToast(`${sections[activeStep].reward} earned.`, "success");
     activeStep = Math.min(activeStep + 1, steps.length - 1);
     updateProgress();
     surveyForm.scrollIntoView({ behavior: "smooth", block: "start" });
