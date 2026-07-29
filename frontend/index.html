@@ -8,7 +8,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="assets/css/styles.css" rel="stylesheet">
 </head>
-<body>
+<body class="home-page">
   <a class="skip-link btn btn-primary" href="#main">Skip to content</a>
   <div id="loadingScreen" class="loading-screen"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading</span></div></div>
   <nav class="navbar navbar-expand-lg sticky-top" aria-label="Primary navigation">
@@ -20,7 +20,8 @@
           <li class="nav-item"><a class="nav-link active" href="index.html">Home</a></li>
           <li class="nav-item"><a class="nav-link" href="#how-it-works">How it works</a></li>
           <li class="nav-item"><a class="nav-link" href="#privacy">Privacy</a></li>
-          <li class="nav-item"><a class="nav-link" href="assessment.html">Start test</a></li>
+          <li class="nav-item"><a class="nav-link" href="assessment.html">Assessment</a></li>
+          <li class="nav-item"><a class="nav-link" href="candidate-dashboard.html">Dashboard</a></li>
           <li class="nav-item ms-lg-2"><a class="btn btn-outline-primary" href="login.html">Login</a></li>
           <li class="nav-item"><a class="btn btn-primary" href="register.html">Register</a></li>
         </ul>
@@ -29,51 +30,61 @@
   </nav>
 
   <main id="main">
-    <section class="hero">
+    <section class="hero home-portal">
       <div class="container">
-        <div class="hero-content">
-            <p class="eyebrow mb-3">Private personality assessment</p>
-            <h1>TraitTracker</h1>
-            <p class="lead mt-4">Understand your personality patterns through a calm, research-inspired assessment. Get clear Big Five insights you can actually use for self-awareness, growth, and career reflection.</p>
-            <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
-              <a class="btn btn-primary btn-lg" href="assessment.html"><img class="local-icon" src="assets/icons/clipboard2-pulse.svg" alt="">Start Test</a>
-              <a class="btn btn-light btn-lg" href="#how-it-works"><img class="local-icon" src="assets/icons/arrow-down-circle.svg" alt="">Learn more</a>
+        <div class="hero-content home-portal-copy">
+          <p class="eyebrow mb-3">Private personality assessment</p>
+          <h1>Understand<br><span>Your Personality</span></h1>
+          <p class="lead mt-4">Explore your Big Five personality pattern through a guided assessment, visual dashboard, and private report.</p>
+          <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+            <a class="btn btn-primary btn-lg" href="assessment.html"><img class="local-icon" src="assets/icons/clipboard2-pulse.svg" alt="">Start Assessment</a>
+            <a class="btn btn-light btn-lg" href="#how-it-works"><img class="local-icon" src="assets/icons/arrow-down-circle.svg" alt="">Learn More</a>
+          </div>
+          <div class="hero-trust-row" aria-label="TraitTracker privacy highlights">
+            <span><img class="local-icon" src="assets/icons/shield-check.svg" alt="">Consent First</span>
+            <span><img class="local-icon" src="assets/icons/lock.svg" alt="">Privacy First</span>
+            <span><img class="local-icon" src="assets/icons/compass.svg" alt="">15 Questions</span>
+            <span><img class="local-icon" src="assets/icons/graph-up.svg" alt="">5 Traits</span>
+          </div>
+        </div>
+        <div class="home-trait-grid" aria-label="Big Five personality traits">
+          <article class="home-trait-card openness"><span><img class="local-icon" src="assets/icons/compass.svg" alt=""></span><div><h2>Openness</h2><p>Creativity, curiosity, imagination, and open-mindedness.</p></div></article>
+          <article class="home-trait-card conscientiousness"><span><img class="local-icon" src="assets/icons/ui-checks-grid.svg" alt=""></span><div><h2>Conscientiousness</h2><p>Organization, discipline, responsibility, and dependability.</p></div></article>
+          <article class="home-trait-card extraversion"><span><img class="local-icon" src="assets/icons/arrow-down-circle.svg" alt=""></span><div><h2>Extraversion</h2><p>Energy, enthusiasm, sociability, and assertiveness.</p></div></article>
+          <article class="home-trait-card agreeableness"><span><img class="local-icon" src="assets/icons/shield-check.svg" alt=""></span><div><h2>Agreeableness</h2><p>Compassion, trust, cooperation, and kindness.</p></div></article>
+          <article class="home-trait-card neuroticism"><span><img class="local-icon" src="assets/icons/lock.svg" alt=""></span><div><h2>Neuroticism</h2><p>Emotional sensitivity, stress response, and mood tendencies.</p></div></article>
+        </div>
+        <div id="how-it-works" class="home-journey-grid">
+          <article class="home-journey-card">
+            <span class="step-badge">01</span>
+            <h2>Take Assessment</h2>
+            <p>Answer 15 guided questions that uncover your unique personality pattern.</p>
+            <div class="assessment-preview">
+              <p>Question 7 / 15</p>
+              <div class="mini-scale"><span></span><span></span><span></span><span class="active"></span><span></span><span></span></div>
+              <div class="mini-labels"><small>Strongly Disagree</small><small>Strongly Agree</small></div>
             </div>
-            <div class="hero-trust-row" aria-label="TraitTracker privacy highlights">
-              <span><img class="local-icon" src="assets/icons/shield-check.svg" alt="">Consent first</span>
-              <span><img class="local-icon" src="assets/icons/lock.svg" alt="">Privacy focused</span>
-              <span><img class="local-icon" src="assets/icons/graph-up.svg" alt="">Visual results</span>
-            </div>
+            <a class="btn btn-primary" href="assessment.html">Start Assessment <span aria-hidden="true">-&gt;</span></a>
+          </article>
+          <article class="home-journey-card dashboard-preview-card">
+            <span class="step-badge">02</span>
+            <h2>Get Your Dashboard</h2>
+            <p>Explore personalized insights, score breakdowns, and progress tracking.</p>
+            <img class="home-card-image dashboard-preview-image" src="assets/images/home-dashboard-preview.png" alt="Sample TraitTracker dashboard preview for Alex Morgan">
+            <a class="btn btn-primary" href="candidate-dashboard.html">View Dashboard <span aria-hidden="true">-&gt;</span></a>
+          </article>
+          <article class="home-journey-card report-card">
+            <span class="step-badge">03</span>
+            <h2>Download Report</h2>
+            <p>Export a clear personality report with explanations and reflection notes.</p>
+            <img class="home-card-image report-preview-image" src="assets/images/home-report-preview.png" alt="Sample TraitTracker personality report preview for Alex Morgan">
+            <a class="btn btn-primary" href="results.html">Sample Report <span aria-hidden="true">-&gt;</span></a>
+          </article>
         </div>
-      </div>
-    </section>
-
-    <section id="how-it-works" class="section-band section-muted">
-      <div class="container home-content-container">
-        <div class="home-section-heading mb-4">
-          <p class="eyebrow">How it works</p>
-          <h2>A simple assessment with clear results</h2>
-        </div>
-        <div class="row g-3">
-          <div class="col-md-4"><article class="tt-card home-feature-card"><span class="trait-icon"><img class="local-icon" src="assets/icons/ui-checks-grid.svg" alt=""></span><h3 class="h5">Answer thoughtfully</h3><p class="text-muted mb-0">Complete a guided questionnaire using simple agreement choices.</p></article></div>
-          <div class="col-md-4"><article class="tt-card home-feature-card"><span class="trait-icon"><img class="local-icon" src="assets/icons/bar-chart-line.svg" alt=""></span><h3 class="h5">See your profile</h3><p class="text-muted mb-0">Review your Big Five trait pattern through clean charts and summaries.</p></article></div>
-          <div class="col-md-4"><article class="tt-card home-feature-card"><span class="trait-icon"><img class="local-icon" src="assets/icons/compass.svg" alt=""></span><h3 class="h5">Reflect with context</h3><p class="text-muted mb-0">Use strengths, growth areas, and career suggestions as a starting point.</p></article></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="privacy" class="section-band">
-      <div class="container home-content-container">
-        <div class="home-section-heading home-section-copy mb-4">
-          <p class="eyebrow">Privacy</p>
-          <h2>Your answers should feel safe</h2>
-          <p class="text-muted mb-0">TraitTracker asks for consent before collecting responses and keeps privacy notices visible throughout the assessment journey.</p>
-        </div>
-        <div class="row g-3">
-          <div class="col-md-6"><article class="tt-card home-feature-card home-privacy-card"><span class="trait-icon"><img class="local-icon" src="assets/icons/shield-check.svg" alt=""></span><h3 class="h5">Consent required</h3><p class="text-muted mb-0">The test cannot continue until you agree to the privacy notice.</p></article></div>
-          <div class="col-md-6"><article class="tt-card home-feature-card home-privacy-card"><span class="trait-icon"><img class="local-icon" src="assets/icons/lock.svg" alt=""></span><h3 class="h5">Clear purpose</h3><p class="text-muted mb-0">Your responses are used to calculate and explain personality patterns.</p></article></div>
-          <div class="col-md-6"><article class="tt-card home-feature-card home-privacy-card"><span class="trait-icon"><img class="local-icon" src="assets/icons/ui-checks-grid.svg" alt=""></span><h3 class="h5">Accessible design</h3><p class="text-muted mb-0">The interface is responsive, keyboard-friendly, and easy to read.</p></article></div>
-          <div class="col-md-6"><article class="tt-card home-feature-card home-privacy-card"><span class="trait-icon"><img class="local-icon" src="assets/icons/graph-up.svg" alt=""></span><h3 class="h5">Useful reports</h3><p class="text-muted mb-0">Download or revisit results after completing the assessment.</p></article></div>
+        <div id="privacy" class="home-proof-strip" aria-label="TraitTracker platform benefits">
+          <span><img class="local-icon" src="assets/icons/lock.svg" alt="">Secure & Private</span>
+          <span><img class="local-icon" src="assets/icons/arrow-down-circle.svg" alt="">Instant Results</span>
+          <span><img class="local-icon" src="assets/icons/graph-up.svg" alt="">Actionable Insights</span>
         </div>
       </div>
     </section>

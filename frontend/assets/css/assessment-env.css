@@ -1,0 +1,957 @@
+
+.jx-env {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+
+
+.jx-env-scene {
+  height: 100%;
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+  transition: opacity 1200ms var(--jx-glide), visibility 0s linear 1200ms;
+  visibility: hidden;
+  width: 100%;
+}
+
+.jx-shell[data-zone="openness"] .jx-env-scene[data-scene="openness"] {
+  opacity: 1;
+  transition: opacity 1200ms var(--jx-glide), visibility 0s linear 0s;
+  visibility: visible;
+}
+
+.jx-shell[data-zone="conscientiousness"] .jx-env-scene[data-scene="conscientiousness"],
+.jx-shell[data-zone="extraversion"] .jx-env-scene[data-scene="extraversion"],
+.jx-shell[data-zone="agreeableness"] .jx-env-scene[data-scene="agreeableness"],
+.jx-shell[data-zone="neuroticism"] .jx-env-scene[data-scene="neuroticism"] {
+  opacity: 1;
+  transition: opacity 1200ms var(--jx-glide), visibility 0s linear 0s;
+  visibility: visible;
+}
+
+
+
+.jx-band {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+.jx-band-far { opacity: 0.34; }
+.jx-band-mid { opacity: 0.5; }
+.jx-band-near { opacity: 0.42; }
+
+.jx-shell[data-zone="openness"] {
+  --jx-primary: #7266f6;
+  --jx-primary-soft: #b57cf5;
+  --jx-zone-bg-1: #ece7ff;
+  --jx-zone-bg-2: #edf4ff;
+  --jx-zone-bg-3: #fff4fb;
+}
+
+.jx-shell[data-zone="conscientiousness"] {
+  --jx-primary: #4f6fdd;
+  --jx-primary-soft: #7f9df2;
+  --jx-zone-bg-1: #edf6ff;
+  --jx-zone-bg-2: #f7fbff;
+  --jx-zone-bg-3: #dceaff;
+}
+
+.jx-shell[data-zone="extraversion"] {
+  --jx-primary: #d67c45;
+  --jx-primary-soft: #f09878;
+  --jx-zone-bg-1: #fff2e6;
+  --jx-zone-bg-2: #fff7ef;
+  --jx-zone-bg-3: #f9e0ec;
+}
+
+.jx-shell[data-zone="agreeableness"] {
+  --jx-primary: #2f9c7d;
+  --jx-primary-soft: #62c6a8;
+  --jx-zone-bg-1: #ecfff8;
+  --jx-zone-bg-2: #f7fffb;
+  --jx-zone-bg-3: #dcf8ee;
+}
+
+.jx-shell[data-zone="neuroticism"] {
+  --jx-primary: #676fa4;
+  --jx-primary-soft: #9098b8;
+  --jx-zone-bg-1: #eef3ff;
+  --jx-zone-bg-2: #f9fbff;
+  --jx-zone-bg-3: #dce2f4;
+}
+
+.jx-shell {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.58), transparent 38%),
+    linear-gradient(135deg, var(--jx-zone-bg-1, #ece7ff) 0%, var(--jx-zone-bg-2, #f7fbff) 48%, var(--jx-zone-bg-3, #fff4fb) 100%);
+  transition: background 1200ms var(--jx-glide);
+}
+
+.jx-mesh span {
+  opacity: 0.42;
+}
+
+.jx-clouds span {
+  opacity: calc(var(--alpha) * 0.62);
+}
+
+.jx-veil {
+  background:
+    radial-gradient(52% 42% at 50% 48%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.1) 48%, transparent 74%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 36%, rgba(255, 255, 255, 0.06));
+}
+
+.jx-rays {
+  opacity: 0.28;
+}
+
+.jx-spotlight {
+  opacity: 0.1;
+}
+
+.jx-zone-glow {
+  opacity: 0.48;
+}
+
+
+.jx-band-far,
+.jx-band-mid,
+.jx-band-near {
+  transition: transform 1400ms var(--jx-glide);
+}
+
+.jx-shell.is-turning .jx-band-far { transform: translate3d(0, -6px, 0) scale(1.008); }
+.jx-shell.is-turning .jx-band-mid { transform: translate3d(0, -16px, 0) scale(1.02); }
+.jx-shell.is-turning .jx-band-near { transform: translate3d(0, -30px, 0) scale(1.035); }
+
+
+
+.jx-o-clouds {
+  animation: jxOCloudDrift 96s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.jx-o-cloud {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.jx-o-cloud-1 { animation: jxOCloudA 74s ease-in-out infinite; }
+.jx-o-cloud-2 { animation: jxOCloudB 88s ease-in-out infinite; }
+.jx-o-cloud-3 { animation: jxOCloudA 102s ease-in-out infinite -30s; }
+.jx-o-cloud-4 { animation: jxOCloudB 80s ease-in-out infinite -45s; }
+
+@keyframes jxOCloudDrift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(18px, -10px, 0); }
+}
+
+@keyframes jxOCloudA {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(26px, -12px, 0) scale(1.05); }
+}
+
+@keyframes jxOCloudB {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.04); }
+  50% { transform: translate3d(-22px, 10px, 0) scale(0.98); }
+}
+
+
+
+.jx-o-portal {
+  animation: jxOPortalBreathe 34s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 78%;
+  will-change: transform;
+}
+
+.jx-o-core {
+  animation: jxOCoreGlow 26s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+
+.jx-o-rays {
+  animation: jxORays 150s linear infinite;
+  transform-box: view-box;
+  transform-origin: 720px 430px;
+  will-change: transform;
+}
+
+@keyframes jxOPortalBreathe {
+  0%, 100% { transform: translate3d(0, -76px, 0) scale(1.18); }
+  50% { transform: translate3d(0, -76px, 0) scale(1.215); }
+}
+
+@keyframes jxOCoreGlow {
+  0%, 100% { opacity: 0.85; transform: translate3d(0, -42px, 0) scale(1.12); }
+  50% { opacity: 1; transform: translate3d(0, -42px, 0) scale(1.18); }
+}
+
+@keyframes jxORays {
+  0% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.2deg); }
+  100% { transform: rotate(-1.2deg); }
+}
+
+
+
+.jx-o-prism {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.jx-o-prism-1 { animation: jxOPrismA 38s ease-in-out infinite; }
+.jx-o-prism-2 { animation: jxOPrismB 46s ease-in-out infinite -8s; }
+.jx-o-prism-3 { animation: jxOPrismA 52s ease-in-out infinite -22s; }
+.jx-o-prism-4 { animation: jxOPrismB 42s ease-in-out infinite -15s; }
+
+@keyframes jxOPrismA {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-4deg); }
+  50% { transform: translate3d(0, -22px, 0) rotate(5deg); }
+}
+
+@keyframes jxOPrismB {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(6deg); }
+  50% { transform: translate3d(0, 18px, 0) rotate(-3deg); }
+}
+
+
+
+.jx-o-mote {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+.jx-o-mote-1 { animation: jxOMote 28s ease-in-out infinite; }
+.jx-o-mote-2 { animation: jxOMote 34s ease-in-out infinite -9s; }
+.jx-o-mote-3 { animation: jxOMote 41s ease-in-out infinite -19s; }
+.jx-o-mote-4 { animation: jxOMote 31s ease-in-out infinite -26s; }
+.jx-o-mote-5 { animation: jxOMote 37s ease-in-out infinite -4s; }
+.jx-o-mote-6 { animation: jxOMote 44s ease-in-out infinite -33s; }
+
+@keyframes jxOMote {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  25% { opacity: 0.9; }
+  75% { opacity: 0.55; }
+  100% { opacity: 0; transform: translate3d(14px, -46px, 0); }
+}
+
+
+.jx-c-grid {
+  animation: jxCGridDrift 90s ease-in-out infinite;
+}
+
+.jx-c-floor {
+  animation: jxCFloorPulse 38s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.jx-c-columns {
+  animation: jxCColumns 72s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 50% 70%;
+}
+
+.jx-c-lines {
+  animation: jxCLineSweep 62s ease-in-out infinite;
+}
+
+.jx-c-cube {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.jx-c-cube-1 { animation: jxCCubeA 44s ease-in-out infinite; }
+.jx-c-cube-2 { animation: jxCCubeB 52s ease-in-out infinite -11s; }
+.jx-c-cube-3 { animation: jxCCubeA 58s ease-in-out infinite -24s; }
+.jx-c-cube-4 { animation: jxCCubeB 50s ease-in-out infinite -31s; }
+.jx-c-dot { animation: jxCDot 26s ease-in-out infinite; }
+
+@keyframes jxCGridDrift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, 12px, 0); }
+}
+
+@keyframes jxCFloorPulse {
+  0%, 100% { opacity: 0.8; transform: scaleX(1); }
+  50% { opacity: 1; transform: scaleX(1.04); }
+}
+
+@keyframes jxCColumns {
+  0%, 100% { transform: translate3d(0, -48px, 0) scale(1.16); }
+  50% { transform: translate3d(0, -60px, 0) scale(1.18); }
+}
+
+@keyframes jxCLineSweep {
+  0%, 100% { opacity: 0.78; transform: translate3d(0, 0, 0); }
+  50% { opacity: 1; transform: translate3d(0, -16px, 0); }
+}
+
+@keyframes jxCCubeA {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-4deg); }
+  50% { transform: translate3d(10px, -20px, 0) rotate(4deg); }
+}
+
+@keyframes jxCCubeB {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(5deg); }
+  50% { transform: translate3d(-12px, 18px, 0) rotate(-3deg); }
+}
+
+@keyframes jxCDot {
+  0%, 100% { opacity: 0.28; }
+  50% { opacity: 0.85; }
+}
+
+.jx-e-sun {
+  animation: jxESun 34s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.jx-e-halo {
+  animation: jxEHalo 70s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 50% 54%;
+}
+
+.jx-e-halo-2 { animation-delay: -28s; }
+
+.jx-e-ribbons {
+  animation: jxERibbons 55s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+.jx-e-rings {
+  animation: jxERings 64s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+.jx-e-balls {
+  animation: jxEBalls 40s ease-in-out infinite;
+}
+
+.jx-e-spark {
+  animation: jxESpark 30s ease-in-out infinite;
+}
+
+@keyframes jxESun {
+  0%, 100% { opacity: 0.72; transform: translate3d(0, -34px, 0) scale(1.22); }
+  50% { opacity: 0.95; transform: translate3d(0, -34px, 0) scale(1.3); }
+}
+
+@keyframes jxEHalo {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -18px, 0) scale(1.025); }
+}
+
+@keyframes jxERibbons {
+  0%, 100% { transform: translate3d(-18px, -34px, 0) scale(1.06); }
+  50% { transform: translate3d(22px, -50px, 0) scale(1.09); }
+}
+
+@keyframes jxERings {
+  0%, 100% { opacity: 0.82; transform: rotate(-1deg); }
+  50% { opacity: 1; transform: rotate(1deg); }
+}
+
+@keyframes jxEBalls {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -18px, 0); }
+}
+
+@keyframes jxESpark {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  28% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate3d(24px, -42px, 0); }
+}
+
+
+
+.jx-a-lagoon {
+  animation: jxALagoon 42s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.jx-a-arches {
+  animation: jxAArches 76s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 50% 78%;
+}
+
+.jx-a-connector {
+  animation: jxAConnector 58s ease-in-out infinite;
+}
+
+.jx-a-connector-2 { animation-delay: -22s; }
+
+.jx-a-petals {
+  animation: jxAPetals 48s ease-in-out infinite;
+}
+
+.jx-a-foreground {
+  animation: jxAForeground 62s ease-in-out infinite;
+}
+
+.jx-a-mote {
+  animation: jxAMote 36s ease-in-out infinite;
+}
+
+@keyframes jxALagoon {
+  0%, 100% { opacity: 0.82; transform: scaleX(1); }
+  50% { opacity: 1; transform: scaleX(1.035); }
+}
+
+@keyframes jxAArches {
+  0%, 100% { transform: translate3d(0, -58px, 0) scale(1.14); }
+  50% { transform: translate3d(0, -72px, 0) scale(1.16); }
+}
+
+@keyframes jxAConnector {
+  0%, 100% { opacity: 0.7; transform: translate3d(-10px, 0, 0); }
+  50% { opacity: 1; transform: translate3d(14px, -10px, 0); }
+}
+
+@keyframes jxAPetals {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -18px, 0); }
+}
+
+@keyframes jxAForeground {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -12px, 0); }
+}
+
+@keyframes jxAMote {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate3d(-18px, -44px, 0); }
+}
+
+
+
+.jx-n-mist {
+  animation: jxNMist 52s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.jx-n-horizon {
+  animation: jxNHorizon 80s ease-in-out infinite;
+}
+
+.jx-n-waves {
+  animation: jxNWaves 64s ease-in-out infinite;
+}
+
+.jx-n-shard {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.jx-n-shard-1 { animation: jxNShardA 46s ease-in-out infinite; }
+.jx-n-shard-2 { animation: jxNShardB 58s ease-in-out infinite -17s; }
+.jx-n-shard-3 { animation: jxNShardA 54s ease-in-out infinite -29s; }
+.jx-n-fog { animation: jxNFog 72s ease-in-out infinite; }
+.jx-n-mote { animation: jxNMote 44s ease-in-out infinite; }
+
+@keyframes jxNMist {
+  0%, 100% { opacity: 0.75; transform: translate3d(0, -32px, 0) scale(1.08); }
+  50% { opacity: 1; transform: translate3d(0, -32px, 0) scale(1.16); }
+}
+
+@keyframes jxNHorizon {
+  0%, 100% { transform: translate3d(-22px, 0, 0); }
+  50% { transform: translate3d(24px, -10px, 0); }
+}
+
+@keyframes jxNWaves {
+  0%, 100% { transform: translate3d(-18px, -24px, 0) scale(1.05); }
+  50% { transform: translate3d(22px, -40px, 0) scale(1.08); }
+}
+
+@keyframes jxNShardA {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg); }
+  50% { transform: translate3d(0, -18px, 0) rotate(4deg); }
+}
+
+@keyframes jxNShardB {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(4deg); }
+  50% { transform: translate3d(0, 14px, 0) rotate(-3deg); }
+}
+
+@keyframes jxNFog {
+  0%, 100% { transform: translate3d(-24px, 0, 0); }
+  50% { transform: translate3d(28px, -8px, 0); }
+}
+
+@keyframes jxNMote {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  35% { opacity: 0.72; }
+  100% { opacity: 0; transform: translate3d(12px, -38px, 0); }
+}
+
+
+
+@media (max-width: 767.98px) {
+  .jx-band-far { opacity: 0.07; }
+  .jx-band-mid { opacity: 0.13; }
+  .jx-band-near { opacity: 0.09; }
+}
+
+
+
+@media (prefers-reduced-motion: reduce) {
+  .jx-o-clouds,
+  .jx-o-cloud,
+  .jx-o-portal,
+  .jx-o-core,
+  .jx-o-rays,
+  .jx-o-prism,
+  .jx-o-mote,
+  .jx-c-grid,
+  .jx-c-floor,
+  .jx-c-columns,
+  .jx-c-lines,
+  .jx-c-cube,
+  .jx-c-dot,
+  .jx-e-sun,
+  .jx-e-halo,
+  .jx-e-ribbons,
+  .jx-e-rings,
+  .jx-e-balls,
+  .jx-e-spark,
+  .jx-a-lagoon,
+  .jx-a-arches,
+  .jx-a-connector,
+  .jx-a-petals,
+  .jx-a-foreground,
+  .jx-a-mote,
+  .jx-n-mist,
+  .jx-n-horizon,
+  .jx-n-waves,
+  .jx-n-shard,
+  .jx-n-fog,
+  .jx-n-mote {
+    animation: none !important;
+  }
+
+  .jx-band-far,
+  .jx-band-mid,
+  .jx-band-near {
+    transition: none !important;
+  }
+
+  .jx-o-mote { opacity: 0.6; }
+}
+
+/* ========================================================================
+   Cinematic composition pass
+   ------------------------------------------------------------------------
+   Makes each SVG behave like a curated stage: a large 5-10% centerpiece
+   behind the question, framed by side objects and foreground atmosphere.
+   ===================================================================== */
+
+.jx-env {
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(255, 255, 255, 0.42), transparent 28%),
+    radial-gradient(ellipse at 50% 76%, color-mix(in srgb, var(--jx-zone, #8d8bef) 18%, transparent), transparent 45%);
+}
+
+.jx-env::before {
+  animation: jxMainLight 46s ease-in-out infinite;
+  background:
+    radial-gradient(circle at 50% 43%, rgba(255, 255, 255, 0.62), color-mix(in srgb, var(--jx-zone, #8d8bef) 20%, transparent) 38%, transparent 67%);
+  content: "";
+  filter: blur(28px);
+  height: min(44rem, 70vh);
+  left: 50%;
+  opacity: 0.68;
+  pointer-events: none;
+  position: absolute;
+  top: 47%;
+  transform: translate(-50%, -50%);
+  width: min(58rem, 74vw);
+}
+
+.jx-env::after {
+  background:
+    linear-gradient(90deg, rgba(255,255,255,0.08), transparent 18%, transparent 82%, rgba(255,255,255,0.1)),
+    radial-gradient(ellipse at 50% 48%, rgba(255,255,255,0.28), transparent 34%);
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+@keyframes jxMainLight {
+  0%, 100% { opacity: 0.62; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 0.78; transform: translate(-50%, -50%) scale(1.045); }
+}
+
+.jx-env-scene {
+  transform: translateY(-3.4%) scale(1.08);
+  transform-origin: 50% 48%;
+}
+
+.jx-band-far { opacity: 0.42; }
+.jx-band-mid { opacity: 0.62; }
+.jx-band-near { opacity: 0.46; }
+
+.jx-spotlight {
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(255, 255, 255, 0.72), color-mix(in srgb, var(--jx-zone, #8d8bef) 20%, transparent) 42%, transparent 72%);
+  height: min(28rem, 48vh);
+  opacity: 0.52;
+  top: 44%;
+  width: min(42rem, 58vw);
+}
+
+.jx-veil {
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.08) 38%, transparent 68%),
+    linear-gradient(180deg, rgba(255,255,255,0.03), transparent 38%, rgba(255,255,255,0.12));
+}
+
+.jx-mesh span {
+  opacity: 0.28;
+}
+
+.jx-clouds span {
+  opacity: calc(var(--alpha) * 0.38);
+}
+
+.jx-orbs span {
+  opacity: calc(var(--alpha) * 0.72);
+}
+
+.jx-rays {
+  opacity: 0.2;
+}
+
+.jx-zone-glow {
+  opacity: 0.34;
+}
+
+/* Openness: the arch becomes the main gateway; prisms sit as side frames. */
+.jx-shell[data-zone="openness"] .jx-o-core {
+  opacity: 0.86;
+  transform: translate3d(0, -42px, 0) scale(1.16);
+}
+
+.jx-shell[data-zone="openness"] .jx-o-portal {
+  opacity: 1;
+  stroke: rgba(114, 102, 246, 0.34);
+  transform: translate3d(0, -76px, 0) scale(1.18);
+}
+
+.jx-shell[data-zone="openness"] .jx-o-portal path {
+  stroke-width: 14;
+}
+
+.jx-shell[data-zone="openness"] .jx-o-rays {
+  opacity: 0.38;
+}
+
+.jx-shell[data-zone="openness"] .jx-band-near {
+  opacity: 0.54;
+}
+
+.jx-shell[data-zone="openness"] .jx-o-prism-1,
+.jx-shell[data-zone="openness"] .jx-o-prism-2 {
+  opacity: 0.92;
+}
+
+.jx-shell[data-zone="openness"] .jx-o-prism-3,
+.jx-shell[data-zone="openness"] .jx-o-prism-4 {
+  opacity: 0.46;
+}
+
+/* Conscientiousness: symmetric monument, crisp structure, calm blue floor. */
+.jx-shell[data-zone="conscientiousness"] .jx-env-scene {
+  transform: translateY(-4.8%) scale(1.12);
+}
+
+.jx-shell[data-zone="conscientiousness"] .jx-c-columns {
+  opacity: 1;
+  transform: translate3d(0, -48px, 0) scale(1.16);
+}
+
+.jx-shell[data-zone="conscientiousness"] .jx-c-lines {
+  opacity: 0.96;
+  stroke: rgba(79, 111, 221, 0.25);
+}
+
+.jx-shell[data-zone="conscientiousness"] .jx-c-grid {
+  opacity: 0.54;
+}
+
+.jx-shell[data-zone="conscientiousness"] .jx-c-floor {
+  opacity: 0.88;
+}
+
+.jx-shell[data-zone="conscientiousness"] .jx-c-cube-1,
+.jx-shell[data-zone="conscientiousness"] .jx-c-cube-2 {
+  opacity: 0.72;
+}
+
+.jx-shell[data-zone="conscientiousness"] .jx-c-cube-3,
+.jx-shell[data-zone="conscientiousness"] .jx-c-cube-4 {
+  opacity: 0.42;
+}
+
+/* Extraversion: one energetic ribbon sculpture wraps behind the question. */
+.jx-shell[data-zone="extraversion"] .jx-env-scene {
+  transform: translateY(-4%) scale(1.11);
+}
+
+.jx-shell[data-zone="extraversion"] .jx-e-sun {
+  opacity: 0.92;
+  transform: translate3d(0, -34px, 0) scale(1.28);
+}
+
+.jx-shell[data-zone="extraversion"] .jx-e-ribbons {
+  opacity: 1;
+  transform: translate3d(0, -34px, 0) scale(1.06);
+}
+
+.jx-shell[data-zone="extraversion"] .jx-e-halo {
+  opacity: 0.78;
+  stroke: rgba(214, 124, 69, 0.26);
+}
+
+.jx-shell[data-zone="extraversion"] .jx-e-rings,
+.jx-shell[data-zone="extraversion"] .jx-e-balls {
+  opacity: 0.52;
+}
+
+/* Agreeableness: the arches frame the center like a connected pavilion. */
+.jx-shell[data-zone="agreeableness"] .jx-env-scene {
+  transform: translateY(-3.8%) scale(1.12);
+}
+
+.jx-shell[data-zone="agreeableness"] .jx-a-arches {
+  opacity: 1;
+  stroke: rgba(47, 156, 125, 0.22);
+  transform: translate3d(0, -58px, 0) scale(1.14);
+}
+
+.jx-shell[data-zone="agreeableness"] .jx-a-lagoon {
+  opacity: 0.98;
+}
+
+.jx-shell[data-zone="agreeableness"] .jx-a-connector {
+  opacity: 0.56;
+}
+
+.jx-shell[data-zone="agreeableness"] .jx-a-petals {
+  opacity: 0.62;
+}
+
+.jx-shell[data-zone="agreeableness"] .jx-a-foreground {
+  opacity: 0.46;
+}
+
+/* Neuroticism: waves and mist become a quiet reflective sculpture. */
+.jx-shell[data-zone="neuroticism"] .jx-env-scene {
+  transform: translateY(-2.6%) scale(1.1);
+}
+
+.jx-shell[data-zone="neuroticism"] .jx-n-mist {
+  opacity: 1;
+  transform: translate3d(0, -32px, 0) scale(1.12);
+}
+
+.jx-shell[data-zone="neuroticism"] .jx-n-waves {
+  opacity: 0.9;
+  stroke: rgba(103, 111, 164, 0.28);
+  transform: translate3d(0, -24px, 0) scale(1.05);
+}
+
+.jx-shell[data-zone="neuroticism"] .jx-n-horizon {
+  opacity: 0.48;
+}
+
+.jx-shell[data-zone="neuroticism"] .jx-n-shard-1,
+.jx-shell[data-zone="neuroticism"] .jx-n-shard-2 {
+  opacity: 0.56;
+}
+
+.jx-shell[data-zone="neuroticism"] .jx-n-shard-3,
+.jx-shell[data-zone="neuroticism"] .jx-n-fog {
+  opacity: 0.44;
+}
+
+@media (max-width: 767.98px) {
+  .jx-env-scene {
+    transform: translateY(-1.5%) scale(1.16);
+  }
+
+  .jx-band-far { opacity: 0.2; }
+  .jx-band-mid { opacity: 0.34; }
+  .jx-band-near { opacity: 0.24; }
+}
+
+.jx-env {
+  background-image: url("../images/assessment-scene-openness.svg");
+  animation: jxRasterSceneFloat 86s ease-in-out infinite;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: 104% auto;
+  filter: saturate(1.24) contrast(1.08);
+  opacity: 1;
+  transform: translateZ(0);
+  transition:
+    background-image 0s linear 0s,
+    filter 1200ms var(--jx-glide),
+    opacity 1200ms var(--jx-glide);
+  will-change: background-position, background-size, filter;
+}
+
+.jx-shell[data-zone="openness"] .jx-env {
+  background-image: url("../images/assessment-scene-openness-bg.png");
+}
+
+.jx-shell[data-zone="conscientiousness"] .jx-env {
+  background-image: url("../images/assessment-scene-conscientiousness-bg.png");
+}
+
+.jx-shell[data-zone="extraversion"] .jx-env {
+  background-image: url("../images/assessment-scene-extraversion-bg.png");
+}
+
+.jx-shell[data-zone="agreeableness"] .jx-env {
+  background-image: url("../images/assessment-scene-agreeableness-bg.png");
+}
+
+.jx-shell[data-zone="neuroticism"] .jx-env {
+  background-image: url("../images/assessment-scene-neuroticism-bg.png");
+}
+
+.jx-env-scene {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.jx-env::before {
+  animation: jxSceneBreath 72s ease-in-out infinite;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0.16), transparent 30%),
+    radial-gradient(ellipse at 50% 70%, color-mix(in srgb, var(--jx-zone, #8d8bef) 9%, transparent), transparent 48%);
+  filter: blur(10px);
+  height: 100%;
+  inset: 0;
+  opacity: 0.34;
+  position: absolute;
+  transform: none;
+  width: 100%;
+}
+
+.jx-env::after {
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(255,255,255,0.18), rgba(255,255,255,0.04) 32%, transparent 64%),
+    linear-gradient(90deg, rgba(255,255,255,0.02), transparent 20%, transparent 80%, rgba(255,255,255,0.04));
+}
+
+@keyframes jxSceneBreath {
+  0%, 100% { opacity: 0.44; transform: scale(1); }
+  50% { opacity: 0.58; transform: scale(1.03); }
+}
+
+.jx-spotlight {
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.56), color-mix(in srgb, var(--jx-zone, #8d8bef) 12%, transparent) 40%, transparent 70%);
+  filter: blur(44px);
+  opacity: 0.24;
+  top: 43.5%;
+}
+
+.jx-veil {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0.045), transparent 50%),
+    linear-gradient(180deg, rgba(255,255,255,0), transparent 36%, rgba(255,255,255,0.018));
+}
+
+.jx-mesh span,
+.jx-clouds span {
+  opacity: 0.12;
+}
+
+.jx-orbs span {
+  opacity: calc(var(--alpha) * 0.45);
+}
+
+.jx-particles i {
+  opacity: 0;
+}
+
+.jx-rays,
+.jx-zone-glow {
+  opacity: 0.1;
+}
+
+.jx-shell.is-turning .jx-env {
+  filter: saturate(1.28) contrast(1.09) brightness(1.01);
+}
+
+.jx-shell[data-zone="openness"] .jx-env {
+  animation-duration: 92s;
+}
+
+.jx-shell[data-zone="conscientiousness"] .jx-env {
+  animation-duration: 104s;
+}
+
+.jx-shell[data-zone="extraversion"] .jx-env {
+  animation-duration: 74s;
+}
+
+.jx-shell[data-zone="agreeableness"] .jx-env {
+  animation-duration: 98s;
+}
+
+.jx-shell[data-zone="neuroticism"] .jx-env {
+  animation-duration: 112s;
+}
+
+@keyframes jxRasterSceneFloat {
+  0%, 100% {
+    background-position: 50% 50%;
+    background-size: 104% auto;
+  }
+
+  35% {
+    background-position: 49% 48%;
+    background-size: 106% auto;
+  }
+
+  70% {
+    background-position: 51% 52%;
+    background-size: 105% auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jx-env {
+    animation: none !important;
+    background-position: center center !important;
+    background-size: cover !important;
+  }
+}

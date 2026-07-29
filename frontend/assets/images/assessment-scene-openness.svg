@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="38%" r="82%">
+      <stop offset="0" stop-color="#fff7ff"/>
+      <stop offset=".22" stop-color="#f5dfff"/>
+      <stop offset=".52" stop-color="#cac4ff"/>
+      <stop offset=".78" stop-color="#9ea7ec"/>
+      <stop offset="1" stop-color="#7f8ad4"/>
+    </radialGradient>
+    <radialGradient id="portalCore" cx="50%" cy="42%" r="43%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".98"/>
+      <stop offset=".22" stop-color="#ffe9ff" stop-opacity=".9"/>
+      <stop offset=".48" stop-color="#f2c8ff" stop-opacity=".55"/>
+      <stop offset=".76" stop-color="#a89eff" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#7c71e8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cloudGlow" cx="50%" cy="64%" r="58%">
+      <stop offset="0" stop-color="#fff" stop-opacity=".8"/>
+      <stop offset=".55" stop-color="#f1dcff" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="portalRing" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".32" stop-color="#fff0ff"/>
+      <stop offset=".68" stop-color="#e7c8ff"/>
+      <stop offset="1" stop-color="#a78af3" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="crystal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".18" stop-color="#f7dcff"/>
+      <stop offset=".42" stop-color="#a7c9ff"/>
+      <stop offset=".68" stop-color="#796ee9"/>
+      <stop offset="1" stop-color="#ffd8ff"/>
+    </linearGradient>
+    <linearGradient id="crystalBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dff8ff"/>
+      <stop offset=".45" stop-color="#89a8ff"/>
+      <stop offset="1" stop-color="#7566e7"/>
+    </linearGradient>
+    <linearGradient id="marble" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffaff"/>
+      <stop offset=".58" stop-color="#ead4ff"/>
+      <stop offset="1" stop-color="#bea7ef"/>
+    </linearGradient>
+    <linearGradient id="step" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffaff"/>
+      <stop offset=".62" stop-color="#ead4ff"/>
+      <stop offset="1" stop-color="#bca8ef"/>
+    </linearGradient>
+    <filter id="soft10"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="soft22"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="soft38"><feGaussianBlur stdDeviation="38"/></filter>
+    <filter id="shine"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+
+  <rect width="1440" height="900" fill="url(#sky)"/>
+
+  <g opacity=".33" filter="url(#soft38)" fill="#fff">
+    <ellipse cx="115" cy="555" rx="330" ry="240"/>
+    <ellipse cx="1325" cy="555" rx="330" ry="240"/>
+    <ellipse cx="720" cy="772" rx="710" ry="160"/>
+  </g>
+
+  <g opacity=".28" fill="#fff">
+    <path d="M0 548c58-60 135-88 232-84 60-92 164-125 282-78 72-74 173-95 285-48 94-55 202-55 320 0 100-44 194-20 282 72 14-7 27-12 39-16v506H0z"/>
+    <path d="M0 676c108-72 218-86 330-42 82-52 184-58 306-20 144-48 296-42 456 16 128-42 244-24 348 54v216H0z" opacity=".64"/>
+  </g>
+
+  <ellipse cx="720" cy="390" rx="495" ry="390" fill="url(#portalCore)"/>
+  <ellipse cx="720" cy="650" rx="650" ry="188" fill="url(#cloudGlow)" opacity=".6"/>
+
+  <g fill="none" stroke-linecap="round" filter="url(#shine)">
+    <path d="M313 770V404C313 166 482 22 720 22s407 144 407 382v366" stroke="url(#portalRing)" stroke-width="44" opacity=".82"/>
+    <path d="M364 760V418c0-206 148-328 356-328s356 122 356 328v342" stroke="#fff7ff" stroke-width="19" opacity=".7"/>
+    <path d="M420 752V430c0-163 126-254 300-254s300 91 300 254v322" stroke="#efd6ff" stroke-width="8" opacity=".56"/>
+    <path d="M250 810c180-88 336-132 470-132s290 44 470 132" stroke="#fff4ff" stroke-width="16" opacity=".66"/>
+    <path d="M315 784c140-58 276-86 405-86s265 28 405 86" stroke="#dabbff" stroke-width="5" opacity=".38"/>
+  </g>
+
+  <g opacity=".42" fill="url(#marble)">
+    <path d="M314 712h82V438h-82z"/>
+    <path d="M1044 712h82V438h-82z"/>
+    <path d="M296 410h118l14 36H282z"/>
+    <path d="M1026 410h118l14 36h-146z"/>
+    <path d="M292 710h126v32H292z"/>
+    <path d="M1022 710h126v32h-126z"/>
+  </g>
+
+  <g opacity=".7" fill="url(#step)">
+    <ellipse cx="720" cy="820" rx="520" ry="48"/>
+    <path d="M292 812h856l-92 56H384z"/>
+    <ellipse cx="720" cy="776" rx="405" ry="36"/>
+    <path d="M392 770h656l-70 46H462z"/>
+    <ellipse cx="720" cy="738" rx="300" ry="28"/>
+    <path d="M490 734h460l-48 36H538z"/>
+    <ellipse cx="720" cy="705" rx="215" ry="22"/>
+    <path d="M558 702h324l-32 30H590z"/>
+    <ellipse cx="720" cy="679" rx="148" ry="16"/>
+  </g>
+
+  <g opacity=".85">
+    <polygon points="98,246 162,345 139,638 70,520" fill="url(#crystal)"/>
+    <polygon points="98,246 139,638 92,518" fill="url(#crystalBlue)" opacity=".5"/>
+    <polygon points="162,345 139,638 211,520" fill="#fff5ff" opacity=".25"/>
+    <polygon points="90,228 162,345 98,246" fill="#fff" opacity=".68"/>
+    <polygon points="70,520 139,638 112,706 46,575" fill="#e8d9ff" opacity=".5"/>
+    <path d="M106 264l34 354" stroke="#fff" stroke-width="2" opacity=".4"/>
+
+    <polygon points="1278,246 1342,345 1319,638 1250,520" fill="url(#crystal)"/>
+    <polygon points="1278,246 1319,638 1272,518" fill="url(#crystalBlue)" opacity=".5"/>
+    <polygon points="1342,345 1319,638 1391,520" fill="#fff5ff" opacity=".25"/>
+    <polygon points="1270,228 1342,345 1278,246" fill="#fff" opacity=".68"/>
+    <polygon points="1250,520 1319,638 1292,706 1226,575" fill="#e8d9ff" opacity=".5"/>
+    <path d="M1286 264l34 354" stroke="#fff" stroke-width="2" opacity=".4"/>
+  </g>
+
+  <g opacity=".66">
+    <polygon points="285,210 312,258 296,350 268,300" fill="url(#crystal)"/>
+    <polygon points="1160,210 1187,258 1171,350 1143,300" fill="url(#crystal)"/>
+    <polygon points="282,586 308,636 294,735 264,680" fill="url(#crystal)"/>
+    <polygon points="1132,586 1158,636 1144,735 1114,680" fill="url(#crystal)"/>
+  </g>
+
+  <g opacity=".34" fill="#fff" filter="url(#soft22)">
+    <ellipse cx="160" cy="795" rx="280" ry="70"/>
+    <ellipse cx="1280" cy="795" rx="280" ry="70"/>
+    <ellipse cx="720" cy="858" rx="680" ry="70"/>
+  </g>
+
+  <g fill="#fff" opacity=".9">
+    <circle cx="176" cy="108" r="2.2"/><circle cx="206" cy="160" r="3"/>
+    <circle cx="255" cy="92" r="1.8"/><circle cx="1178" cy="118" r="2.6"/>
+    <circle cx="1245" cy="190" r="2"/><circle cx="535" cy="112" r="2.2"/>
+    <circle cx="720" cy="76" r="2.8"/><circle cx="905" cy="116" r="2.1"/>
+    <circle cx="1116" cy="310" r="2.4"/><circle cx="340" cy="438" r="2.4"/>
+    <circle cx="1038" cy="438" r="2.4"/><circle cx="488" cy="572" r="2"/>
+    <circle cx="944" cy="572" r="2"/><circle cx="660" cy="245" r="1.8"/>
+  </g>
+
+  <g opacity=".75" fill="#fff7ff" filter="url(#shine)">
+    <path d="M178 92l7 19 19 7-19 7-7 19-7-19-19-7 19-7z"/>
+    <path d="M392 440l7 18 18 7-18 7-7 18-7-18-18-7 18-7z"/>
+    <path d="M1070 150l6 15 15 6-15 6-6 15-6-15-15-6 15-6z"/>
+    <path d="M1224 545l6 15 15 6-15 6-6 15-6-15-15-6 15-6z"/>
+  </g>
+
+  <g opacity=".18" fill="none" stroke="#fff" stroke-linecap="round" filter="url(#soft10)">
+    <path d="M110 575c140-70 232-85 338-38"/>
+    <path d="M990 550c120-70 220-80 340-34"/>
+    <path d="M458 228c166-70 346-72 524-6"/>
+  </g>
+</svg>

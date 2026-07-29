@@ -7,39 +7,416 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <link href="assets/css/styles.css" rel="stylesheet">
+  <link href="assets/css/assessment.css" rel="stylesheet">
+  <link href="assets/css/assessment-env.css" rel="stylesheet">
 </head>
-<body>
+<body class="assessment-page">
   <a class="skip-link btn btn-primary" href="#main">Skip to content</a>
   <nav class="navbar navbar-expand-lg sticky-top" aria-label="Primary navigation">
     <div class="container"><a class="navbar-brand" href="index.html"><img class="brand-logo" src="assets/images/traittracker-logo-hd.png" alt="">TraitTracker</a><div class="ms-auto d-flex gap-2"><a class="btn btn-outline-primary" href="consent.html">Privacy</a><a class="btn btn-primary" href="candidate-dashboard.html">Dashboard</a></div></div>
   </nav>
-  <main id="main" class="app-shell">
-    <div class="container">
-      <div class="row g-4">
-        <aside class="col-lg-4">
-          <div class="tt-card position-sticky" style="top: 6rem;">
-            <p class="eyebrow">Big Five Survey</p>
-            <h1 class="h3">Personality Assessment</h1>
-            <p class="text-muted">Answer all 15 statements honestly using the agreement scale. Five negatively worded items are reverse-scored automatically.</p>
-            <div class="d-flex justify-content-between small fw-semibold"><span id="stepCounter">Step 1 of 3</span><span id="completionPercent">0%</span></div>
-            <div id="surveyProgressTrack" class="progress mt-2" role="progressbar" aria-label="Survey completion" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><div id="surveyProgress" class="progress-bar" style="width:0"></div></div>
-            <p id="autoSaveStatus" class="small text-muted mt-3 mb-0" aria-live="polite"><i class="bi bi-cloud" aria-hidden="true"></i> Waiting for first answer</p>
-            <div class="privacy-note mt-4 small"><i class="bi bi-shield-check me-1" aria-hidden="true"></i> Login and server-verified privacy consent are required before answers can be submitted.</div>
-          </div>
-        </aside>
-        <section class="col-lg-8">
-          <form id="surveyForm" class="glass-card p-4" novalidate>
-            <div class="survey-step active"><h2 class="h4">Ideas and daily habits</h2><div id="step1Questions"></div></div>
-            <div class="survey-step"><h2 class="h4">Work and social energy</h2><div id="step2Questions"></div></div>
-            <div class="survey-step"><h2 class="h4">Relationships and emotional patterns</h2><div id="step3Questions"></div></div>
-            <div class="d-flex justify-content-between border-top pt-4">
-              <button id="prevStep" class="btn btn-outline-secondary" type="button"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Previous</button>
-              <button id="nextStep" class="btn btn-primary" type="button">Next<i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
-              <button id="submitSurvey" class="btn btn-primary d-none" type="submit"><span class="button-label"><i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Submit assessment</span><span class="spinner-border spinner-border-sm ms-2 d-none" aria-hidden="true"></span></button>
+  <main id="main" class="jx-shell">
+    <div class="jx-mesh" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="jx-clouds" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="jx-env" aria-hidden="true">
+      <svg class="jx-env-scene" data-scene="openness" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          <radialGradient id="jxOCoreG" cx="50%" cy="52%" r="50%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="38%" stop-color="#e4dafb"/>
+            <stop offset="72%" stop-color="#b7cbfa"/>
+            <stop offset="100%" stop-color="#b7cbfa" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="jxORim" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="55%" stop-color="#cdbaf8"/>
+            <stop offset="100%" stop-color="#98aef8" stop-opacity="0.15"/>
+          </linearGradient>
+          <linearGradient id="jxORayG" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="jxORayMaskG" gradientUnits="userSpaceOnUse" x1="0" y1="430" x2="0" y2="-250">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#000000"/>
+          </linearGradient>
+          <mask id="jxORayMask">
+            <rect x="-200" y="-400" width="1840" height="1400" fill="url(#jxORayMaskG)"/>
+          </mask>
+          <radialGradient id="jxOCloudG" cx="42%" cy="38%" r="62%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="60%" stop-color="#e8ecfb"/>
+            <stop offset="100%" stop-color="#cdbaf8" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="jxOPrismTop" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#e4dafb"/>
+          </linearGradient>
+          <linearGradient id="jxOPrismL" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#cdbaf8"/>
+            <stop offset="100%" stop-color="#98aef8"/>
+          </linearGradient>
+          <linearGradient id="jxOPrismR" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#b7cbfa"/>
+          </linearGradient>
+          <filter id="jxOCloudBlur" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="26"/>
+          </filter>
+          <filter id="jxOSoft" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="7"/>
+          </filter>
+          <filter id="jxOMoteGlow" x="-300%" y="-300%" width="700%" height="700%">
+            <feGaussianBlur stdDeviation="3"/>
+          </filter>
+
+          <g id="jxOCloud">
+            <ellipse cx="0" cy="0" rx="190" ry="72"/>
+            <ellipse cx="-118" cy="20" rx="126" ry="54"/>
+            <ellipse cx="128" cy="24" rx="138" ry="58"/>
+            <ellipse cx="12" cy="-40" rx="116" ry="62"/>
+          </g>
+
+          <g id="jxOPrism">
+            <polygon points="28,0 56,42 56,148 28,190 0,148 0,42" fill="url(#jxOPrismL)" opacity="0.55"/>
+            <polygon points="28,0 56,42 28,62 0,42" fill="url(#jxOPrismTop)" opacity="0.95"/>
+            <polygon points="56,42 28,62 28,190 56,148" fill="url(#jxOPrismR)" opacity="0.8"/>
+            <polygon points="0,42 28,62 28,190 0,148" fill="url(#jxOPrismL)" opacity="0.9"/>
+          </g>
+
+          <polygon id="jxORay" points="720,430 676,-300 764,-300" fill="url(#jxORayG)"/>
+        </defs>
+
+        <!-- FAR — volumetric cloud banks framing the portal base -->
+        <g class="jx-band jx-band-far">
+          <g class="jx-o-clouds" fill="url(#jxOCloudG)" filter="url(#jxOCloudBlur)">
+            <g transform="translate(250 690) scale(1.15)"><use class="jx-o-cloud jx-o-cloud-1" href="#jxOCloud"/></g>
+            <g transform="translate(1180 640) scale(1.3)"><use class="jx-o-cloud jx-o-cloud-2" href="#jxOCloud"/></g>
+            <g transform="translate(720 812) scale(1.7)"><use class="jx-o-cloud jx-o-cloud-3" href="#jxOCloud"/></g>
+            <g transform="translate(640 168) scale(0.9)"><use class="jx-o-cloud jx-o-cloud-4" href="#jxOCloud"/></g>
+          </g>
+        </g>
+
+        <!-- MID — the portal: luminous core, concentric arches, light rays -->
+        <g class="jx-band jx-band-mid">
+          <g class="jx-o-rays" mask="url(#jxORayMask)" opacity="0.5">
+            <use href="#jxORay" transform="rotate(-27 720 430)"/>
+            <use href="#jxORay" transform="rotate(-17 720 430)"/>
+            <use href="#jxORay" transform="rotate(-7 720 430)"/>
+            <use href="#jxORay" transform="rotate(3 720 430)"/>
+            <use href="#jxORay" transform="rotate(13 720 430)"/>
+            <use href="#jxORay" transform="rotate(24 720 430)"/>
+          </g>
+          <ellipse class="jx-o-core" cx="720" cy="520" rx="272" ry="330" fill="url(#jxOCoreG)"/>
+          <g class="jx-o-portal" fill="none" stroke="url(#jxORim)" filter="url(#jxOSoft)">
+            <path d="M420 830 L420 450 A300 300 0 0 1 1020 450 L1020 830" stroke-width="9" opacity="0.95"/>
+            <path d="M452 830 L452 450 A268 268 0 0 1 988 450 L988 830" stroke-width="5" opacity="0.6"/>
+            <path d="M486 830 L486 450 A234 234 0 0 1 954 450 L954 830" stroke-width="3" opacity="0.4"/>
+            <path d="M524 830 L524 450 A196 196 0 0 1 916 450 L916 830" stroke-width="2" opacity="0.26"/>
+          </g>
+        </g>
+
+        <!-- NEAR — translucent crystal prisms and a few drifting motes -->
+        <g class="jx-band jx-band-near">
+          <g transform="translate(96 262) scale(1.25)"><use class="jx-o-prism jx-o-prism-1" href="#jxOPrism"/></g>
+          <g transform="translate(1268 330) scale(1.05)"><use class="jx-o-prism jx-o-prism-2" href="#jxOPrism"/></g>
+          <g transform="translate(238 566) scale(0.72)"><use class="jx-o-prism jx-o-prism-3" href="#jxOPrism"/></g>
+          <g transform="translate(1150 596) scale(0.85)"><use class="jx-o-prism jx-o-prism-4" href="#jxOPrism"/></g>
+          <g fill="#ffffff" filter="url(#jxOMoteGlow)">
+            <circle class="jx-o-mote jx-o-mote-1" cx="352" cy="392" r="3.5"/>
+            <circle class="jx-o-mote jx-o-mote-2" cx="1094" cy="286" r="2.5"/>
+            <circle class="jx-o-mote jx-o-mote-3" cx="486" cy="676" r="3"/>
+            <circle class="jx-o-mote jx-o-mote-4" cx="972" cy="712" r="2.5"/>
+            <circle class="jx-o-mote jx-o-mote-5" cx="1216" cy="470" r="3.5"/>
+            <circle class="jx-o-mote jx-o-mote-6" cx="196" cy="452" r="2.5"/>
+          </g>
+        </g>
+      </svg>
+      <svg class="jx-env-scene" data-scene="conscientiousness" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          <linearGradient id="jxCGlass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="52%" stop-color="#dceaff"/>
+            <stop offset="100%" stop-color="#98aef8"/>
+          </linearGradient>
+          <linearGradient id="jxCLine" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+            <stop offset="48%" stop-color="#8fb0ff"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="jxCFloor" cx="50%" cy="50%" r="65%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="60%" stop-color="#cfe0ff" stop-opacity="0.62"/>
+            <stop offset="100%" stop-color="#7f9df2" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="jxCSoft" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="5"/>
+          </filter>
+          <g id="jxCColumn">
+            <path d="M0 0 H120 L104 32 H16 Z" fill="url(#jxCGlass)" opacity="0.72"/>
+            <rect x="24" y="32" width="72" height="340" rx="10" fill="url(#jxCGlass)" opacity="0.42"/>
+            <path d="M16 372 H104 L124 420 H-4 Z" fill="url(#jxCGlass)" opacity="0.62"/>
+          </g>
+          <g id="jxCCube">
+            <polygon points="0,34 52,0 104,34 52,68" fill="#ffffff" opacity="0.62"/>
+            <polygon points="0,34 52,68 52,128 0,94" fill="#98aef8" opacity="0.44"/>
+            <polygon points="104,34 52,68 52,128 104,94" fill="#5f85e8" opacity="0.34"/>
+          </g>
+        </defs>
+        <g class="jx-band jx-band-far jx-c-grid">
+          <path d="M120 770 C360 650 520 610 720 610 C920 610 1090 650 1320 770" fill="none" stroke="url(#jxCLine)" stroke-width="2" opacity="0.8"/>
+          <path d="M220 695 H1220 M300 640 H1140 M390 590 H1050" fill="none" stroke="url(#jxCLine)" stroke-width="1.5" opacity="0.62"/>
+          <path d="M720 160 V820 M560 190 L470 800 M880 190 L970 800 M430 250 L270 810 M1010 250 L1170 810" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.34"/>
+        </g>
+        <g class="jx-band jx-band-mid">
+          <ellipse class="jx-c-floor" cx="720" cy="735" rx="520" ry="120" fill="url(#jxCFloor)"/>
+          <g class="jx-c-columns">
+            <g transform="translate(190 266) scale(1.05)"><use href="#jxCColumn"/></g>
+            <g transform="translate(1130 266) scale(1.05)"><use href="#jxCColumn"/></g>
+            <g transform="translate(410 330) scale(0.72)"><use href="#jxCColumn"/></g>
+            <g transform="translate(930 330) scale(0.72)"><use href="#jxCColumn"/></g>
+          </g>
+          <g class="jx-c-lines" fill="none" stroke="#ffffff" stroke-linecap="round" filter="url(#jxCSoft)">
+            <path d="M430 250 C520 210 620 190 720 190 C820 190 920 210 1010 250" stroke-width="7" opacity="0.44"/>
+            <path d="M380 324 C500 272 620 250 720 250 C820 250 940 272 1060 324" stroke-width="4" opacity="0.34"/>
+            <path d="M500 410 H940" stroke-width="3" opacity="0.3"/>
+          </g>
+        </g>
+        <g class="jx-band jx-band-near">
+          <g transform="translate(120 555) scale(1.05)"><use class="jx-c-cube jx-c-cube-1" href="#jxCCube"/></g>
+          <g transform="translate(1185 520) scale(0.95)"><use class="jx-c-cube jx-c-cube-2" href="#jxCCube"/></g>
+          <g transform="translate(1010 208) scale(0.62)"><use class="jx-c-cube jx-c-cube-3" href="#jxCCube"/></g>
+          <g transform="translate(330 214) scale(0.58)"><use class="jx-c-cube jx-c-cube-4" href="#jxCCube"/></g>
+          <g fill="#ffffff" opacity="0.8">
+            <circle class="jx-c-dot" cx="550" cy="382" r="3"/>
+            <circle class="jx-c-dot" cx="892" cy="382" r="3"/>
+            <circle class="jx-c-dot" cx="720" cy="318" r="3"/>
+            <circle class="jx-c-dot" cx="720" cy="470" r="2.5"/>
+          </g>
+        </g>
+      </svg>
+      <svg class="jx-env-scene" data-scene="extraversion" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          <linearGradient id="jxERibbonA" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ffd6a6" stop-opacity="0"/>
+            <stop offset="36%" stop-color="#f5a36e"/>
+            <stop offset="70%" stop-color="#d58bef"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="jxERibbonB" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+            <stop offset="42%" stop-color="#ffb36e"/>
+            <stop offset="100%" stop-color="#ff7e76" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="jxESun" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="45%" stop-color="#ffc58e" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#ff8c6c" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="jxEBlur" x="-30%" y="-40%" width="160%" height="180%">
+            <feGaussianBlur stdDeviation="9"/>
+          </filter>
+        </defs>
+        <g class="jx-band jx-band-far">
+          <circle class="jx-e-sun" cx="730" cy="430" r="270" fill="url(#jxESun)"/>
+          <path class="jx-e-halo" d="M270 610 C400 360 600 260 820 300 C1010 335 1145 450 1240 610" fill="none" stroke="#ffffff" stroke-width="5" opacity="0.32"/>
+          <path class="jx-e-halo jx-e-halo-2" d="M180 680 C350 390 610 210 880 268 C1100 316 1260 475 1350 690" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.24"/>
+        </g>
+        <g class="jx-band jx-band-mid jx-e-ribbons" fill="none" stroke-linecap="round" filter="url(#jxEBlur)">
+          <path d="M-80 540 C210 290 420 700 690 440 C915 222 1110 344 1510 210" stroke="url(#jxERibbonA)" stroke-width="42" opacity="0.38"/>
+          <path d="M-90 665 C180 500 420 520 640 625 C875 735 1120 675 1505 455" stroke="url(#jxERibbonB)" stroke-width="34" opacity="0.32"/>
+          <path d="M-60 380 C180 450 355 260 570 325 C780 388 934 585 1510 388" stroke="url(#jxERibbonA)" stroke-width="20" opacity="0.26"/>
+        </g>
+        <g class="jx-band jx-band-near">
+          <g class="jx-e-rings" fill="none" stroke="#ffffff">
+            <circle cx="245" cy="546" r="92" stroke-width="5" opacity="0.28"/>
+            <circle cx="1184" cy="332" r="112" stroke-width="5" opacity="0.25"/>
+            <circle cx="1050" cy="655" r="64" stroke-width="3" opacity="0.28"/>
+          </g>
+          <g class="jx-e-balls">
+            <circle cx="266" cy="540" r="54" fill="#eba97f" opacity="0.28"/>
+            <circle cx="1195" cy="330" r="66" fill="#d58bef" opacity="0.22"/>
+            <circle cx="1048" cy="654" r="36" fill="#ffb36e" opacity="0.28"/>
+          </g>
+          <g fill="#ffffff">
+            <circle class="jx-e-spark" cx="410" cy="350" r="3"/>
+            <circle class="jx-e-spark" cx="990" cy="246" r="3.5"/>
+            <circle class="jx-e-spark" cx="1130" cy="574" r="2.5"/>
+            <circle class="jx-e-spark" cx="598" cy="642" r="2.5"/>
+          </g>
+        </g>
+      </svg>
+      <svg class="jx-env-scene" data-scene="agreeableness" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          <linearGradient id="jxAArch" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="60%" stop-color="#a8ecd7"/>
+            <stop offset="100%" stop-color="#6fc7ab" stop-opacity="0.22"/>
+          </linearGradient>
+          <linearGradient id="jxAPetal" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="56%" stop-color="#c9efdf"/>
+            <stop offset="100%" stop-color="#f1d9ea"/>
+          </linearGradient>
+          <radialGradient id="jxALagoon" cx="50%" cy="52%" r="65%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="62%" stop-color="#b9f4e4" stop-opacity="0.62"/>
+            <stop offset="100%" stop-color="#6fc7ab" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="jxABlur" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="8"/>
+          </filter>
+          <g id="jxAPetalShape">
+            <path d="M0 68 C34 8 96 -4 142 30 C104 84 42 108 0 68Z" fill="url(#jxAPetal)" opacity="0.78"/>
+          </g>
+        </defs>
+        <g class="jx-band jx-band-far">
+          <ellipse class="jx-a-lagoon" cx="720" cy="720" rx="570" ry="170" fill="url(#jxALagoon)"/>
+          <g class="jx-a-arches" fill="none" stroke="url(#jxAArch)" stroke-linecap="round" filter="url(#jxABlur)">
+            <path d="M170 770 C245 355 470 190 720 190 C970 190 1195 355 1270 770" stroke-width="38" opacity="0.3"/>
+            <path d="M300 770 C370 448 535 310 720 310 C905 310 1070 448 1140 770" stroke-width="24" opacity="0.28"/>
+            <path d="M460 770 C510 555 610 468 720 468 C830 468 930 555 980 770" stroke-width="16" opacity="0.24"/>
+          </g>
+        </g>
+        <g class="jx-band jx-band-mid">
+          <path class="jx-a-connector" d="M250 525 C430 455 520 580 690 515 C860 450 960 535 1190 485" fill="none" stroke="#ffffff" stroke-width="6" opacity="0.34"/>
+          <path class="jx-a-connector jx-a-connector-2" d="M190 652 C410 600 560 700 720 625 C880 550 1050 625 1280 585" fill="none" stroke="#8edbc2" stroke-width="4" opacity="0.26"/>
+          <g class="jx-a-petals">
+            <g transform="translate(225 500) rotate(-18) scale(0.78)"><use href="#jxAPetalShape"/></g>
+            <g transform="translate(1065 440) rotate(16) scale(0.72)"><use href="#jxAPetalShape"/></g>
+            <g transform="translate(990 675) rotate(-10) scale(0.55)"><use href="#jxAPetalShape"/></g>
+            <g transform="translate(405 662) rotate(22) scale(0.56)"><use href="#jxAPetalShape"/></g>
+          </g>
+        </g>
+        <g class="jx-band jx-band-near">
+          <g class="jx-a-foreground" fill="none" stroke="#ffffff" stroke-linecap="round">
+            <path d="M90 825 C260 720 400 760 530 790" stroke-width="12" opacity="0.24"/>
+            <path d="M1340 810 C1160 718 1010 765 900 802" stroke-width="12" opacity="0.22"/>
+          </g>
+          <g fill="#ffffff">
+            <circle class="jx-a-mote" cx="320" cy="390" r="3"/>
+            <circle class="jx-a-mote" cx="1080" cy="355" r="3"/>
+            <circle class="jx-a-mote" cx="735" cy="250" r="2.5"/>
+            <circle class="jx-a-mote" cx="880" cy="725" r="2.5"/>
+          </g>
+        </g>
+      </svg>
+      <svg class="jx-env-scene" data-scene="neuroticism" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          <linearGradient id="jxNWave" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+            <stop offset="52%" stop-color="#cfd6ee"/>
+            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="jxNGlass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="55%" stop-color="#cfd6ee"/>
+            <stop offset="100%" stop-color="#7f88ad"/>
+          </linearGradient>
+          <radialGradient id="jxNMist" cx="50%" cy="52%" r="72%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="58%" stop-color="#c6d2f2" stop-opacity="0.52"/>
+            <stop offset="100%" stop-color="#7a82a8" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="jxNMistBlur" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="28"/>
+          </filter>
+          <g id="jxNShard">
+            <polygon points="44 0 88 150 44 206 0 150" fill="url(#jxNGlass)" opacity="0.42"/>
+            <polygon points="44 0 44 206 88 150" fill="#7f88ad" opacity="0.22"/>
+            <polygon points="44 0 0 150 44 206" fill="#ffffff" opacity="0.26"/>
+          </g>
+        </defs>
+        <g class="jx-band jx-band-far">
+          <ellipse class="jx-n-mist" cx="720" cy="590" rx="650" ry="230" fill="url(#jxNMist)" filter="url(#jxNMistBlur)"/>
+          <path class="jx-n-horizon" d="M0 600 C240 520 390 650 610 560 C820 474 960 600 1160 515 C1275 467 1370 492 1440 520" fill="none" stroke="url(#jxNWave)" stroke-width="7" opacity="0.25"/>
+        </g>
+        <g class="jx-band jx-band-mid jx-n-waves" fill="none" stroke="url(#jxNWave)" stroke-linecap="round">
+          <path d="M-80 650 C160 570 360 710 590 620 C820 530 990 690 1240 585 C1340 545 1410 545 1520 570" stroke-width="20" opacity="0.18"/>
+          <path d="M-70 735 C170 685 360 772 570 716 C810 650 1000 748 1230 675 C1350 637 1420 645 1530 660" stroke-width="13" opacity="0.22"/>
+          <path d="M60 468 C260 420 390 505 560 462 C740 418 900 492 1100 440 C1195 416 1280 420 1370 448" stroke-width="5" opacity="0.2"/>
+        </g>
+        <g class="jx-band jx-band-near">
+          <g transform="translate(190 484) scale(0.92)"><use class="jx-n-shard jx-n-shard-1" href="#jxNShard"/></g>
+          <g transform="translate(1165 420) scale(1.05)"><use class="jx-n-shard jx-n-shard-2" href="#jxNShard"/></g>
+          <g transform="translate(1025 655) scale(0.55)"><use class="jx-n-shard jx-n-shard-3" href="#jxNShard"/></g>
+          <g class="jx-n-fog" fill="#ffffff" opacity="0.2" filter="url(#jxNMistBlur)">
+            <ellipse cx="315" cy="710" rx="220" ry="54"/>
+            <ellipse cx="1085" cy="712" rx="260" ry="60"/>
+            <ellipse cx="725" cy="785" rx="470" ry="72"/>
+          </g>
+          <g fill="#ffffff">
+            <circle class="jx-n-mote" cx="402" cy="360" r="2.5"/>
+            <circle class="jx-n-mote" cx="1010" cy="306" r="3"/>
+            <circle class="jx-n-mote" cx="1170" cy="610" r="2.5"/>
+            <circle class="jx-n-mote" cx="620" cy="702" r="2.5"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="jx-orbs" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="jx-particles" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <div class="jx-veil" aria-hidden="true"></div>
+    <div class="jx-rays" aria-hidden="true"></div>
+    <div class="jx-zone-glow" aria-hidden="true"></div>
+    <div class="jx-spotlight" aria-hidden="true"></div>
+
+    <div class="jx-layout">
+      <aside class="jx-rail">
+        <div class="jx-rail-head">
+          <p class="jx-rail-eyebrow">Big Five Survey</p>
+          <h1 class="jx-rail-title">Personality Assessment</h1>
+        </div>
+        <div id="questionDots" class="jx-rail-path" aria-label="Question progress"></div>
+        <div class="jx-rail-foot">
+          <p id="autoSaveStatus" class="jx-rail-save" aria-live="polite"><i class="bi bi-cloud" aria-hidden="true"></i> Waiting for first answer</p>
+          <p class="jx-rail-privacy"><i class="bi bi-shield-check" aria-hidden="true"></i> Private &amp; consented</p>
+        </div>
+      </aside>
+
+      <section class="jx-stage">
+        <form id="surveyForm" class="jx-form" novalidate>
+          <header class="jx-chapter">
+            <div>
+              <p id="currentZoneLabel" class="jx-chapter-zone">Thinking zone</p>
+              <h2 id="questionStageTitle" class="jx-chapter-title">Question Journey</h2>
             </div>
-          </form>
-        </section>
-      </div>
+            <div class="jx-chapter-meta">
+              <span id="stepCounter" class="jx-step">Step 1 of 3</span>
+              <span id="questionStageCount" class="jx-count">1 / 15</span>
+              <span id="completionPercent" class="jx-percent">0%</span>
+            </div>
+          </header>
+
+          <div id="workspaceBuilder" class="jx-milestones" aria-label="Personality zone progress"></div>
+
+          <div id="surveyProgressTrack" class="jx-progress" role="progressbar" aria-label="Survey completion" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+            <div id="surveyProgress" class="jx-progress-fill" style="width:0"></div>
+          </div>
+
+          <div id="questionDeck" class="jx-deck"></div>
+
+          <footer class="jx-controls">
+            <button id="prevStep" class="jx-btn jx-btn-ghost" type="button"><i class="bi bi-arrow-left" aria-hidden="true"></i>Previous</button>
+            <div class="jx-whispers">
+              <p id="journeyMessage" class="jx-whisper">Start building your personality workspace</p>
+              <p id="profileBuildText" class="jx-whisper-sub">Your workspace is empty. Start answering to build your profile.</p>
+            </div>
+            <button id="nextStep" class="jx-btn jx-btn-primary" type="button">Continue<i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+            <button id="submitSurvey" class="jx-btn jx-btn-primary d-none" type="submit"><span class="button-label"><i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Complete journey</span><span class="spinner-border spinner-border-sm ms-2 d-none" aria-hidden="true"></span></button>
+          </footer>
+        </form>
+      </section>
     </div>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

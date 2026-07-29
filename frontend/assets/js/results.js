@@ -1,7 +1,13 @@
 document.addEventListener("DOMContentLoaded", () => {
+  if (!TraitTracker.isAuthenticated()) {
+    sessionStorage.setItem("ttPostLoginRedirect", "results.html");
+    window.location.replace("login.html?required=1");
+    return;
+  }
   const user = TraitTracker.getStoredUser();
   const scores = user.scores || TraitTracker.baselineScores;
   const dominant = TraitTracker.applyTheme(scores);
+  TraitTracker.traits.forEach((trait) => document.body.classList.toggle(`dashboard-${trait}`, trait === dominant));
   const history = TraitTracker.getAssessmentHistory();
   const reportHistory = history.length ? history : [{ date: user.lastAssessment || new Date().toISOString(), scores }];
   const sortedTraits = [...TraitTracker.traits].sort((a, b) => scores[b] - scores[a]);
@@ -45,35 +51,30 @@ document.addEventListener("DOMContentLoaded", () => {
       narrative: "Your strongest pattern is curiosity and comfort with new concepts. You may enjoy work involving research, discovery, design thinking, or thoughtful experimentation.",
       strengths: ["Creative problem solving", "Comfort with new ideas", "Curiosity and imagination"],
       growth: ["Prioritize the strongest ideas", "Add structure to broad projects", "Balance exploration with completion"],
-      careers: ["UX researcher", "Product analyst", "Creative strategist", "Innovation coordinator"],
       insight: "Your profile suggests you are energized by exploration and original thinking. Your interface uses expressive accents and idea-focused guidance because openness is your strongest result."
     },
     conscientiousness: {
       narrative: "Your strongest pattern is reliable planning and follow-through. You may perform well in work requiring ownership, precision, organization, and long-term goals.",
       strengths: ["Reliable follow-through", "Organized planning", "Careful attention to quality"],
       growth: ["Leave room for flexibility", "Avoid over-planning small decisions", "Share progress before it feels perfect"],
-      careers: ["Project coordinator", "Operations analyst", "Quality analyst", "Data engineer"],
       insight: "Your profile suggests a structured, goal-oriented style. Your interface emphasizes hierarchy, completion, and clear next actions because conscientiousness is your strongest result."
     },
     extraversion: {
       narrative: "Your strongest pattern is social energy and visible momentum. You may thrive in stakeholder-facing, facilitation, growth, communication, or leadership environments.",
       strengths: ["Confident communication", "High social energy", "Comfort leading discussion"],
       growth: ["Make space for quieter voices", "Pause before fast decisions", "Protect recovery time after interaction"],
-      careers: ["Community manager", "Sales analyst", "Facilitator", "Customer success specialist"],
       insight: "Your profile suggests you gain momentum through people and interaction. Your interface uses warmer energetic accents and sharing actions because extraversion is your strongest result."
     },
     agreeableness: {
       narrative: "Your strongest pattern is empathy and cooperation. You may be especially effective in work centered on service, trust-building, research, support, or team coordination.",
       strengths: ["Supportive collaboration", "Empathy and trust-building", "Conflict-sensitive teamwork"],
       growth: ["Set boundaries when needed", "State preferences clearly", "Balance harmony with direct feedback"],
-      careers: ["People operations specialist", "Counseling support", "User researcher", "Team coordinator"],
       insight: "Your profile suggests a warm, cooperative style. Your interface emphasizes supportive language and softer visual cues because agreeableness is your strongest result."
     },
     neuroticism: {
       narrative: "Your strongest pattern is sensitivity to stress and environmental change. Predictable routines, clear priorities, recovery time, and supportive feedback may help you work at your best.",
       strengths: ["Early risk awareness", "Thoughtful reflection", "Sensitivity to stress signals"],
       growth: ["Use routines during uncertainty", "Break large tasks into smaller steps", "Seek clarity before pressure builds"],
-      careers: ["Risk analyst", "Research assistant", "QA tester", "Documentation specialist"],
       insight: "Your profile suggests you notice emotional and environmental changes quickly. Your interface reduces visual noise and foregrounds calm, clear actions because neuroticism is your strongest result."
     }
   };
@@ -101,7 +102,6 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   fillList("#strengthList", report.strengths);
   fillList("#growthList", report.growth);
-  fillList("#careerList", report.careers);
   TraitTracker.qs("#insightText").textContent = report.insight;
 
   TraitTracker.qs("#scoreSummaryBody").innerHTML = sortedTraits.map((trait, index) => {
@@ -191,12 +191,10 @@ document.addEventListener("DOMContentLoaded", () => {
       addParagraph(report.strengths.map((item) => `- ${item}`).join("\n"));
       addHeading("Growth areas");
       addParagraph(report.growth.map((item) => `- ${item}`).join("\n"));
-      addHeading("Career reflection prompts");
-      addParagraph(report.careers.join(", "));
       addHeading("Interpretation notes");
       TraitTracker.traits.forEach((trait) => addParagraph(`${TraitTracker.traitLabels[trait]} (${scores[trait]}%, ${TraitTracker.scoreBand(scores[trait])}): ${traitInterpretations[trait][TraitTracker.scoreBand(scores[trait])]}`));
       addHeading("Responsible use");
-      addParagraph("TraitTracker describes patterns in survey responses. It is not a clinical diagnosis, a measure of ability, or a complete predictor of career success. Results should support reflection rather than make decisions on a person's behalf.");
+      addParagraph("TraitTracker describes patterns in survey responses. It is not a clinical diagnosis or a measure of ability. Results should support reflection rather than make decisions on a person's behalf.");
       doc.save(`TraitTracker-${TraitTracker.sanitize(user.name || "report").replace(/\s+/g, "-")}.pdf`);
       TraitTracker.showToast("Your PDF report has been downloaded.", "success");
     } catch {

@@ -1,4 +1,8 @@
 const TraitTracker = (() => {
+  if (window.location.protocol === "file:") {
+    window.location.replace(`http://127.0.0.1:5000/${window.location.pathname.split("/").pop()}${window.location.search}`);
+  }
+
   const traits = ["openness", "conscientiousness", "extraversion", "agreeableness", "neuroticism"];
   const traitLabels = {
     openness: "Openness",
@@ -39,17 +43,29 @@ const TraitTracker = (() => {
     const localHosts = ["127.0.0.1", "localhost", ""];
     const isLocal = localHosts.includes(window.location.hostname);
     const isFlask = window.location.port === "5000";
-    if (isLocal && !isFlask) return `http://127.0.0.1:5000${path}`;
+    // Reuse the page's own hostname so the API call stays same-site. Hardcoding
+    // 127.0.0.1 here makes a page served from localhost cross-site, and the Lax
+    // session cookie holding the CSRF token would then not be sent.
+    if (isLocal && !isFlask) return `http://${window.location.hostname || "127.0.0.1"}:5000${path}`;
     return path;
   }
 
   async function getCsrfToken(force = false) {
     if (csrfToken && !force) return csrfToken;
-    const response = await fetch(apiUrl("/api/security/csrf-token"), { credentials: "include" });
+    if (force) csrfToken = "";
+    const response = await fetch(apiUrl("/api/security/csrf-token"), {
+      credentials: "include",
+      cache: "no-store",
+      headers: { "Cache-Control": "no-store" }
+    });
     if (!response.ok) throw new Error("Security token could not be created. Please make sure the backend server is running.");
     const payload = await response.json();
     csrfToken = payload.csrf_token || "";
     return csrfToken;
+  }
+
+  function isCsrfFailure(response, payload) {
+    return response.status === 403 && /security token|csrf/i.test(payload?.message || "");
   }
 
   async function secureFetch(url, options = {}) {
@@ -61,7 +77,15 @@ const TraitTracker = (() => {
     const target = apiUrl(url);
     const response = await fetch(target, { ...options, headers, credentials: "include" });
     if (response.status === 403 && !["GET", "HEAD", "OPTIONS"].includes(method)) {
-      headers["X-CSRF-Token"] = await getCsrfToken(true);
+      let payload = {};
+      try {
+        payload = await response.clone().json();
+      } catch {
+        payload = {};
+      }
+      if (!isCsrfFailure(response, payload)) return response;
+      csrfToken = payload.csrf_token || "";
+      headers["X-CSRF-Token"] = csrfToken || await getCsrfToken(true);
       return fetch(target, { ...options, headers, credentials: "include" });
     }
     return response;
@@ -172,27 +196,17 @@ const TraitTracker = (() => {
     qsa("[data-bs-toggle='tooltip']").forEach((node) => new bootstrap.Tooltip(node));
   }
 
-  function showToast(message, variant = "primary") {
+  function showToast(message) {
     let host = qs("#toastHost");
     if (!host) {
       host = document.createElement("div");
       host.id = "toastHost";
-      host.className = "toast-container position-fixed bottom-0 end-0 p-3";
+      host.className = "visually-hidden";
+      host.setAttribute("aria-live", "polite");
+      host.setAttribute("aria-atomic", "true");
       document.body.appendChild(host);
     }
-    const toast = document.createElement("div");
-    toast.className = `toast align-items-center text-bg-${variant} border-0`;
-    toast.setAttribute("role", "status");
-    toast.setAttribute("aria-live", "polite");
-    toast.innerHTML = `
-      <div class="d-flex">
-        <div class="toast-body">${sanitize(message)}</div>
-        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-      </div>`;
-    host.appendChild(toast);
-    const instance = new bootstrap.Toast(toast, { delay: 3200 });
-    instance.show();
-    toast.addEventListener("hidden.bs.toast", () => toast.remove());
+    host.textContent = sanitize(message);
   }
 
   function initSessionWarning() {
@@ -318,14 +332,28 @@ const TraitTracker = (() => {
     });
   }
 
+  function initAuthenticatedLinks() {
+    qsa("a[href='candidate-dashboard.html'], a[href='results.html']").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        if (isAuthenticated()) return;
+        event.preventDefault();
+        sessionStorage.setItem("ttPostLoginRedirect", link.getAttribute("href"));
+        showToast("Please log in to view your dashboard and reports.", "warning");
+        setTimeout(() => {
+          window.location.href = "login.html?required=1";
+        }, 650);
+      });
+    });
+  }
+
   function chartColors(alpha = 0.2) {
     const css = getComputedStyle(document.documentElement);
     return {
       primary: css.getPropertyValue("--tt-primary").trim(),
       secondary: css.getPropertyValue("--tt-secondary").trim(),
       accent: css.getPropertyValue("--tt-accent").trim(),
-      fill: `rgba(37, 99, 235, ${alpha})`,
-      grid: "rgba(102, 112, 133, 0.16)"
+      fill: `rgba(114, 102, 246, ${alpha})`,
+      grid: "rgba(114, 102, 246, 0.15)"
     };
   }
 
@@ -360,7 +388,7 @@ const TraitTracker = (() => {
       type: "bar",
       data: {
         labels: traits.map((trait) => traitLabels[trait]),
-        datasets: [{ label, data: traits.map((trait) => scores[trait]), backgroundColor: [colors.primary, colors.secondary, colors.accent, "#16a34a", "#64748b"], borderRadius: 7 }]
+        datasets: [{ label, data: traits.map((trait) => scores[trait]), backgroundColor: [colors.primary, colors.secondary, colors.accent, "#8edbc2", "#9098b8"], borderRadius: 7 }]
       },
       options: {
         responsive: true,
@@ -399,7 +427,7 @@ const TraitTracker = (() => {
         labels: traits.map((trait) => traitLabels[trait]),
         datasets: [
           { label: "Your score", data: traits.map((trait) => scores[trait]), backgroundColor: colors.primary, borderRadius: 6 },
-          { label: "Scale midpoint", data: traits.map(() => 50), backgroundColor: "#cbd5e1", borderRadius: 6 }
+          { label: "Scale midpoint", data: traits.map(() => 50), backgroundColor: "#c3c9e4", borderRadius: 6 }
         ]
       },
       options: {
@@ -413,7 +441,7 @@ const TraitTracker = (() => {
 
   function buildHistory(canvas, history = getAssessmentHistory()) {
     if (!canvas || !window.Chart) return null;
-    const colors = ["#7c3aed", "#2563eb", "#ea580c", "#16a34a", "#64748b"];
+    const colors = ["#7266f6", "#98aef8", "#f6c5a2", "#8edbc2", "#9098b8"];
     const points = history.slice(-6);
     return new Chart(canvas, {
       type: "line",
@@ -445,6 +473,7 @@ const TraitTracker = (() => {
     initPasswordToggles();
     initPasswordMeters();
     initConsentRequiredLinks();
+    initAuthenticatedLinks();
     initSessionWarning();
   }
 

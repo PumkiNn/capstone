@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="42%" r="78%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".42" stop-color="#e9f4ff"/>
+      <stop offset=".82" stop-color="#bfd6ff"/>
+      <stop offset="1" stop-color="#9ebdfa"/>
+    </radialGradient>
+    <linearGradient id="marble" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".58" stop-color="#dcecff"/>
+      <stop offset="1" stop-color="#89aef4"/>
+    </linearGradient>
+    <linearGradient id="cube" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".52" stop-color="#b6ceff"/>
+      <stop offset="1" stop-color="#5f82e8"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="15"/></filter>
+  </defs>
+  <rect width="1440" height="900" fill="url(#sky)"/>
+  <g opacity=".28" fill="none" stroke="#4f7de8">
+    <path d="M90 815c220-150 410-225 630-225s410 75 630 225"/>
+    <path d="M220 728h1000M310 660h820M420 600h600"/>
+    <path d="M720 150v660M520 210L380 810M920 210l140 600"/>
+  </g>
+  <g opacity=".56" fill="url(#marble)">
+    <path d="M162 690h238v58H132v-58h30zm55-385h98v385h-98zm-54-58h237l-36 58H199z"/>
+    <path d="M1040 690h238v58h-268v-58h30zm55-385h98v385h-98zm-54-58h237l-36 58h-165z"/>
+    <path d="M402 708h190v50H378v-50h24zm43-305h76v305h-76zm-43-47h190l-30 47H432z"/>
+    <path d="M848 708h190v50H824v-50h24zm43-305h76v305h-76zm-43-47h190l-30 47H878z"/>
+  </g>
+  <g opacity=".5" fill="none" stroke="#ffffff" stroke-linecap="round" filter="url(#soft)">
+    <path d="M318 275c128-85 262-126 402-126s274 41 402 126" stroke-width="22"/>
+    <path d="M398 345c104-58 212-88 322-88s218 30 322 88" stroke-width="12"/>
+    <path d="M498 430h444" stroke-width="8"/>
+  </g>
+  <g opacity=".64">
+    <polygon points="164,528 260,470 356,528 260,588" fill="#fff"/>
+    <polygon points="164,528 260,588 260,704 164,640" fill="#aac4ff"/>
+    <polygon points="356,528 260,588 260,704 356,640" fill="#6488ec"/>
+    <polygon points="1084,514 1190,450 1296,514 1190,580" fill="#fff"/>
+    <polygon points="1084,514 1190,580 1190,700 1084,632" fill="#aac4ff"/>
+    <polygon points="1296,514 1190,580 1190,700 1296,632" fill="#6488ec"/>
+  </g>
+  <g opacity=".46">
+    <polygon points="640,212 720,164 800,212 720,264" fill="#fff"/>
+    <polygon points="640,212 720,264 720,358 640,308" fill="#aac4ff"/>
+    <polygon points="800,212 720,264 720,358 800,308" fill="#6488ec"/>
+    <polygon points="506,338 562,304 618,338 562,372" fill="#fff"/>
+    <polygon points="506,338 562,372 562,442 506,408" fill="#bfd4ff"/>
+    <polygon points="618,338 562,372 562,442 618,408" fill="#7e9cf0"/>
+    <polygon points="822,338 878,304 934,338 878,372" fill="#fff"/>
+    <polygon points="822,338 878,372 878,442 822,408" fill="#bfd4ff"/>
+    <polygon points="934,338 878,372 878,442 934,408" fill="#7e9cf0"/>
+  </g>
+  <g opacity=".25" fill="#fff" filter="url(#soft)">
+    <ellipse cx="720" cy="766" rx="560" ry="95"/>
+    <ellipse cx="720" cy="575" rx="260" ry="44"/>
+  </g>
+</svg>

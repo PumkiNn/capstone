@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="44%" r="82%">
+      <stop offset="0" stop-color="#fffefa"/>
+      <stop offset=".38" stop-color="#d9faef"/>
+      <stop offset=".76" stop-color="#a7e6dc"/>
+      <stop offset="1" stop-color="#82cfc8"/>
+    </radialGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".5" stop-color="#aae8d3"/>
+      <stop offset="1" stop-color="#57c993"/>
+    </linearGradient>
+    <linearGradient id="vine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".48" stop-color="#b9efdc"/>
+      <stop offset="1" stop-color="#6dd1ad"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="wide"><feGaussianBlur stdDeviation="34"/></filter>
+  </defs>
+  <rect width="1440" height="900" fill="url(#sky)"/>
+  <g opacity=".42" filter="url(#wide)" fill="#fff">
+    <ellipse cx="720" cy="560" rx="560" ry="270"/>
+    <ellipse cx="180" cy="720" rx="350" ry="140"/>
+    <ellipse cx="1260" cy="720" rx="350" ry="140"/>
+  </g>
+  <g opacity=".54" fill="none" stroke="url(#vine)" stroke-linecap="round">
+    <path d="M80 730C260 478 405 315 610 332c130 11 170 100 282 100 130 0 235-120 468-224" stroke-width="48"/>
+    <path d="M122 610C310 478 450 438 620 488c160 47 250 104 430 20 120-56 190-145 300-190" stroke-width="22" opacity=".68"/>
+    <path d="M240 790C400 690 520 650 720 670s336-15 510-148" stroke-width="28" opacity=".54"/>
+  </g>
+  <g opacity=".48">
+    <path d="M224 675C166 520 248 410 408 382c-22 158-82 252-184 293z" fill="url(#leaf)"/>
+    <path d="M1210 654c72-148 5-268-150-314 1 160 48 260 150 314z" fill="url(#leaf)"/>
+    <path d="M476 330c-5-104 60-176 170-202 20 112-38 185-170 202z" fill="url(#leaf)" opacity=".76"/>
+    <path d="M916 318c22-102-34-184-138-222-34 108 14 188 138 222z" fill="url(#leaf)" opacity=".76"/>
+  </g>
+  <g opacity=".55" fill="none" stroke="#ffffff" stroke-linecap="round" filter="url(#soft)">
+    <path d="M290 690c120-145 258-215 430-215s310 70 430 215" stroke-width="22"/>
+    <path d="M412 630c92-84 194-126 308-126s216 42 308 126" stroke-width="10"/>
+  </g>
+  <g opacity=".72">
+    <ellipse cx="265" cy="720" rx="74" ry="30" fill="#fff" opacity=".54"/>
+    <path d="M218 702c52-72 100-72 150 0-52 32-100 32-150 0z" fill="#f7b8ca" opacity=".78"/>
+    <ellipse cx="1158" cy="720" rx="74" ry="30" fill="#fff" opacity=".54"/>
+    <path d="M1110 702c52-72 100-72 150 0-52 32-100 32-150 0z" fill="#f7b8ca" opacity=".78"/>
+  </g>
+  <g fill="#ffffff" opacity=".74">
+    <circle cx="300" cy="250" r="2.8"/><circle cx="1160" cy="250" r="2.8"/>
+    <circle cx="520" cy="635" r="2"/><circle cx="980" cy="615" r="2"/>
+    <circle cx="720" cy="178" r="2.8"/><circle cx="850" cy="235" r="2"/>
+  </g>
+  <g opacity=".24" fill="#fff" filter="url(#soft)">
+    <ellipse cx="720" cy="770" rx="600" ry="96"/>
+  </g>
+</svg>

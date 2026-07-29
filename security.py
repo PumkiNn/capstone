@@ -58,7 +58,11 @@ def validate_csrf():
     expected = session.get(CSRF_SESSION_KEY)
     supplied = request.headers.get("X-CSRF-Token", "")
     if not expected or not secrets.compare_digest(expected, supplied):
-        return jsonify({"status": "error", "message": "Security token verification failed. Please refresh and try again."}), 403
+        return jsonify({
+            "status": "error",
+            "message": "Security token verification failed. Please try again.",
+            "csrf_token": issue_csrf_token()
+        }), 403
     return None
 
 

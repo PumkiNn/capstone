@@ -1,0 +1,1568 @@
+/* ==========================================================================
+   Assessment journey — visual layer for assessment.html only.
+   Loaded after styles.css. Uses the jx- namespace so no rule here can reach
+   the dashboard, results or auth pages.
+   ========================================================================== */
+
+.jx-shell {
+  --jx-primary: #7266f6;
+  --jx-primary-soft: #a67ff8;
+  --jx-lavender: #8d8bef;
+  --jx-periwinkle: #98aef8;
+  --jx-sky: #d4e7ff;
+  --jx-blush: #f1d9ea;
+  --jx-soft-purple: #cdbaf8;
+  --jx-ink: #1d2340;
+  --jx-ink-soft: #464e78;
+  --jx-muted: #646c99;
+  --jx-hex: polygon(50% 0%, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
+  --jx-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --jx-glide: cubic-bezier(0.22, 1, 0.36, 1);
+
+  display: flex;
+  flex-direction: column;
+  /* The navbar is fixed on this page (styles.css), so the shell owns the whole
+     viewport and clears the bar with its own padding-top. */
+  height: 100dvh;
+  isolation: isolate;
+  min-height: 0;
+  /* clip, not hidden: `hidden` would make the shell a scroll container, and the
+     decorative .jx-rays layer reaches far outside it, so the smooth
+     scrollIntoView() fired on every question change could scroll the whole
+     journey up behind the fixed navbar with no way to scroll it back. */
+  overflow: clip;
+  padding: clamp(0.5rem, 1.2vh, 0.9rem) 0 clamp(0.75rem, 2vh, 1.5rem);
+  position: relative;
+}
+
+/* ===================== ATMOSPHERE =========================================
+   Five stacked layers, animated with transform/opacity only so they stay on
+   the compositor. Everything is tinted from --jx-zone, which survey.js updates
+   as the journey moves between traits.
+     Layer 1  ambient mesh gradient      Layer 2  atmospheric clouds
+     Layer 3  glass orbs                 Layer 4  dust motes
+     Layer 5  question spotlight + the per-trait scene
+   ======================================================================== */
+
+.jx-mesh,
+.jx-clouds,
+.jx-orbs,
+.jx-particles {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  transition: transform 1400ms var(--jx-glide);
+  z-index: -1;
+}
+
+/* ---- Layer 1 - ambient pastel mesh, morphing over 40-60s ---------------- */
+
+.jx-mesh span {
+  animation: jxMesh var(--dur) ease-in-out infinite;
+  animation-delay: var(--delay);
+  border-radius: 50%;
+  display: block;
+  filter: blur(90px);
+  height: var(--size);
+  left: var(--x);
+  opacity: 0.72;
+  position: absolute;
+  top: var(--y);
+  width: var(--size);
+  will-change: transform;
+}
+
+.jx-mesh span:nth-child(1) { --size: 46rem; --x: -8%; --y: -10%; --dur: 52s; --delay: 0s; --dx: 5rem; --dy: 3rem;
+  background: radial-gradient(circle, color-mix(in srgb, var(--jx-zone, #8d8bef) 80%, #cdbaf8), transparent 70%); }
+.jx-mesh span:nth-child(2) { --size: 40rem; --x: 58%; --y: -14%; --dur: 58s; --delay: -12s; --dx: -4rem; --dy: 4rem;
+  background: radial-gradient(circle, color-mix(in srgb, var(--jx-zone, #98aef8) 70%, #98aef8), transparent 70%); }
+.jx-mesh span:nth-child(3) { --size: 38rem; --x: 62%; --y: 52%; --dur: 46s; --delay: -25s; --dx: -5rem; --dy: -3rem;
+  background: radial-gradient(circle, rgba(241, 217, 234, 0.9), transparent 70%); }
+.jx-mesh span:nth-child(4) { --size: 34rem; --x: 6%; --y: 56%; --dur: 60s; --delay: -37s; --dx: 4rem; --dy: -4rem;
+  background: radial-gradient(circle, rgba(212, 231, 255, 0.95), transparent 70%); }
+.jx-mesh span:nth-child(5) { --size: 30rem; --x: 34%; --y: 30%; --dur: 55s; --delay: -18s; --dx: 3rem; --dy: 3rem;
+  background: radial-gradient(circle, color-mix(in srgb, var(--jx-zone, #cdbaf8) 62%, #ffffff), transparent 72%); }
+
+@keyframes jxMesh {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(var(--dx), var(--dy), 0) scale(1.06); }
+}
+
+/* ---- Layer 2 - atmospheric clouds, 500-900px, hugging the edges --------- */
+
+.jx-clouds span {
+  animation: jxCloud var(--dur) ease-in-out infinite;
+  animation-delay: var(--delay);
+  background: radial-gradient(ellipse at 40% 45%, rgba(255, 255, 255, 0.95), transparent 66%);
+  border-radius: 50%;
+  filter: blur(var(--blur));
+  height: calc(var(--size) * 0.62);
+  left: var(--x);
+  opacity: var(--alpha);
+  position: absolute;
+  top: var(--y);
+  width: var(--size);
+  will-change: transform;
+}
+
+.jx-clouds span:nth-child(1) { --size: 900px; --x: -18%; --y: -12%; --alpha: 0.11; --blur: 240px; --dur: 44s; --delay: 0s; --dx: 32px; --dy: 18px; }
+.jx-clouds span:nth-child(2) { --size: 760px; --x: 70%; --y: -16%; --alpha: 0.1; --blur: 200px; --dur: 52s; --delay: -14s; --dx: -28px; --dy: 24px; }
+.jx-clouds span:nth-child(3) { --size: 820px; --x: 62%; --y: 64%; --alpha: 0.09; --blur: 280px; --dur: 48s; --delay: -27s; --dx: -34px; --dy: -20px; }
+.jx-clouds span:nth-child(4) { --size: 640px; --x: -10%; --y: 58%; --alpha: 0.08; --blur: 220px; --dur: 56s; --delay: -38s; --dx: 26px; --dy: -26px; }
+.jx-clouds span:nth-child(5) { --size: 500px; --x: 30%; --y: 74%; --alpha: 0.06; --blur: 180px; --dur: 40s; --delay: -9s; --dx: 20px; --dy: -30px; }
+
+@keyframes jxCloud {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(var(--dx), var(--dy), 0); }
+}
+
+/* ---- Layer 3 - frosted glass spheres with reflection and inner glow ----- */
+
+.jx-orbs span {
+  animation: jxOrbDrift var(--dur) ease-in-out infinite;
+  animation-delay: var(--delay);
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.95), transparent 30%),
+    radial-gradient(circle at 72% 78%, color-mix(in srgb, var(--jx-zone, #8d8bef) 45%, transparent), transparent 46%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.28), color-mix(in srgb, var(--orb) 45%, transparent) 72%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 -10px 26px rgba(255, 255, 255, 0.45),
+    inset 0 12px 30px color-mix(in srgb, var(--orb) 30%, transparent),
+    0 18px 44px rgba(70, 70, 120, 0.05);
+  filter: blur(var(--blur, 1px));
+  height: var(--size);
+  left: var(--x);
+  opacity: var(--alpha);
+  position: absolute;
+  top: var(--y);
+  width: var(--size);
+  will-change: transform;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.jx-orbs span:nth-child(1) { --size: 220px; --x: -5%; --y: 16%; --orb: #8d8bef; --alpha: 0.14; --blur: 1px; --dur: 34s; --delay: -3s; --dx: 26px; --dy: -18px; }
+.jx-orbs span:nth-child(2) { --size: 130px; --x: 6%; --y: 68%; --orb: #98aef8; --alpha: 0.13; --blur: 0px; --dur: 28s; --delay: -11s; --dx: -20px; --dy: 22px; }
+.jx-orbs span:nth-child(3) { --size: 150px; --x: 46%; --y: -6%; --orb: #d4e7ff; --alpha: 0.12; --blur: 2px; --dur: 38s; --delay: -19s; --dx: 18px; --dy: 24px; }
+.jx-orbs span:nth-child(4) { --size: 110px; --x: 88%; --y: 72%; --orb: #f1d9ea; --alpha: 0.15; --blur: 0px; --dur: 24s; --delay: -7s; --dx: -24px; --dy: -16px; }
+.jx-orbs span:nth-child(5) { --size: 200px; --x: 92%; --y: 6%; --orb: #cdbaf8; --alpha: 0.13; --blur: 2px; --dur: 40s; --delay: -27s; --dx: 22px; --dy: 20px; }
+.jx-orbs span:nth-child(6) { --size: 80px; --x: 96%; --y: 40%; --orb: #98aef8; --alpha: 0.11; --blur: 0px; --dur: 31s; --delay: -15s; --dx: -18px; --dy: 18px; }
+.jx-orbs span:nth-child(7) { --size: 140px; --x: 22%; --y: 90%; --orb: #cdbaf8; --alpha: 0.13; --blur: 1px; --dur: 36s; --delay: -22s; --dx: 16px; --dy: -22px; }
+
+@keyframes jxOrbDrift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.98); }
+  50% { transform: translate3d(var(--dx), var(--dy), 0) scale(1.02); }
+}
+
+/* ---- Layer 4 - dust motes hanging in the light -------------------------- */
+
+.jx-particles i {
+  animation: jxMote var(--dur) ease-in-out infinite;
+  animation-delay: var(--delay);
+  background: var(--tint, #fff);
+  border-radius: 50%;
+  box-shadow: 0 0 7px 2px color-mix(in srgb, var(--tint, #fff) 60%, transparent);
+  height: var(--size);
+  left: var(--x);
+  opacity: 0;
+  position: absolute;
+  top: var(--y);
+  width: var(--size);
+  will-change: transform, opacity;
+}
+
+.jx-particles i:nth-child(1) { --size: 3px; --x: 11%; --y: 28%; --tint: #ffffff; --dur: 34s; --delay: -2s; --dx: 30px; --dy: -44px; }
+.jx-particles i:nth-child(2) { --size: 2px; --x: 26%; --y: 72%; --tint: #cdbaf8; --dur: 29s; --delay: -12s; --dx: -26px; --dy: -36px; }
+.jx-particles i:nth-child(3) { --size: 4px; --x: 44%; --y: 18%; --tint: #ffffff; --dur: 42s; --delay: -21s; --dx: 20px; --dy: 38px; }
+.jx-particles i:nth-child(4) { --size: 2px; --x: 61%; --y: 64%; --tint: #d4e7ff; --dur: 27s; --delay: -6s; --dx: -30px; --dy: -28px; }
+.jx-particles i:nth-child(5) { --size: 3px; --x: 76%; --y: 32%; --tint: #ffffff; --dur: 37s; --delay: -17s; --dx: 24px; --dy: 42px; }
+.jx-particles i:nth-child(6) { --size: 2px; --x: 88%; --y: 66%; --tint: #cdbaf8; --dur: 31s; --delay: -25s; --dx: -18px; --dy: -32px; }
+.jx-particles i:nth-child(7) { --size: 3px; --x: 35%; --y: 50%; --tint: #ffffff; --dur: 35s; --delay: -9s; --dx: 28px; --dy: -24px; }
+.jx-particles i:nth-child(8) { --size: 2px; --x: 69%; --y: 10%; --tint: #d4e7ff; --dur: 25s; --delay: -30s; --dx: -22px; --dy: 34px; }
+.jx-particles i:nth-child(9) { --size: 3px; --x: 6%; --y: 54%; --tint: #ffffff; --dur: 39s; --delay: -15s; --dx: 22px; --dy: -30px; }
+.jx-particles i:nth-child(10) { --size: 2px; --x: 52%; --y: 86%; --tint: #cdbaf8; --dur: 33s; --delay: -4s; --dx: -16px; --dy: -40px; }
+.jx-particles i:nth-child(11) { --size: 4px; --x: 82%; --y: 48%; --tint: #ffffff; --dur: 44s; --delay: -28s; --dx: 18px; --dy: 26px; }
+.jx-particles i:nth-child(12) { --size: 2px; --x: 19%; --y: 12%; --tint: #d4e7ff; --dur: 28s; --delay: -19s; --dx: -20px; --dy: 36px; }
+.jx-particles i:nth-child(13) { --size: 3px; --x: 93%; --y: 80%; --tint: #cdbaf8; --dur: 36s; --delay: -33s; --dx: -24px; --dy: -28px; }
+.jx-particles i:nth-child(14) { --size: 2px; --x: 40%; --y: 66%; --tint: #ffffff; --dur: 30s; --delay: -7s; --dx: 26px; --dy: -34px; }
+.jx-particles i:nth-child(15) { --size: 3px; --x: 58%; --y: 24%; --tint: #d4e7ff; --dur: 41s; --delay: -23s; --dx: -28px; --dy: 30px; }
+.jx-particles i:nth-child(16) { --size: 2px; --x: 14%; --y: 84%; --tint: #ffffff; --dur: 32s; --delay: -11s; --dx: 20px; --dy: -38px; }
+.jx-particles i:nth-child(17) { --size: 4px; --x: 71%; --y: 88%; --tint: #cdbaf8; --dur: 45s; --delay: -35s; --dx: -22px; --dy: -32px; }
+.jx-particles i:nth-child(18) { --size: 2px; --x: 30%; --y: 40%; --tint: #ffffff; --dur: 26s; --delay: -16s; --dx: 24px; --dy: 28px; }
+
+@keyframes jxMote {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  22% { opacity: 0.55; }
+  78% { opacity: 0.3; }
+  100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0); }
+}
+
+/* ---- Fog sheet and slow light rays -------------------------------------- */
+
+.jx-veil {
+  animation: jxVeil 54s ease-in-out infinite;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.3), transparent 58%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 40%, rgba(255, 255, 255, 0.2));
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+
+.jx-rays {
+  animation: jxRays 140s linear infinite;
+  background: repeating-conic-gradient(
+    from 0deg at 50% -10%,
+    rgba(255, 255, 255, 0.14) 0deg 4deg,
+    transparent 4deg 14deg
+  );
+  inset: -40% -20% auto;
+  height: 90%;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45), transparent 72%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45), transparent 72%);
+  opacity: 0.45;
+  pointer-events: none;
+  position: absolute;
+  will-change: transform;
+  z-index: -1;
+}
+
+@keyframes jxVeil {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 0.74; }
+}
+
+@keyframes jxRays {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ---- Layer 5 - spotlight behind the question ---------------------------- */
+
+.jx-spotlight {
+  animation: jxSpot 22s ease-in-out infinite;
+  background: radial-gradient(circle, color-mix(in srgb, var(--jx-zone, #8d8bef) 60%, #ffffff), transparent 66%);
+  border-radius: 50%;
+  filter: blur(70px);
+  height: min(38rem, 62vh);
+  left: 50%;
+  opacity: 0.07;
+  pointer-events: none;
+  position: absolute;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  width: min(52rem, 74vw);
+  will-change: transform, opacity;
+  z-index: -1;
+}
+
+@keyframes jxSpot {
+  0%, 100% { opacity: 0.055; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 0.08; transform: translate(-50%, -50%) scale(1.05); }
+}
+
+/* ---- Zone accent wash --------------------------------------------------- */
+
+.jx-zone-glow {
+  animation: jxZoneBreathe 34s ease-in-out infinite;
+  background:
+    radial-gradient(50% 40% at 50% 22%, color-mix(in srgb, var(--jx-zone, #8d8bef) 34%, transparent), transparent 70%),
+      radial-gradient(40% 30% at 12% 78%, color-mix(in srgb, var(--jx-zone, #8d8bef) 26%, transparent), transparent 70%),
+    linear-gradient(160deg, color-mix(in srgb, var(--jx-zone, #8d8bef) 18%, transparent), transparent 55%);
+  filter: blur(40px);
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  transition: background 2200ms var(--jx-glide), transform 1100ms var(--jx-glide);
+  z-index: -1;
+}
+
+@keyframes jxZoneBreathe {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
+
+/* ---- Chapter change - the whole environment resettles ------------------- */
+
+.jx-shell.is-turning .jx-orbs { transform: translate3d(0, -18px, 0) scale(1.02); }
+.jx-shell.is-turning .jx-clouds { transform: translate3d(0, -12px, 0); }
+.jx-shell.is-turning .jx-mesh { transform: translate3d(0, -8px, 0) scale(1.03); }
+.jx-shell.is-turning .jx-zone-glow { transform: translate3d(0, -12px, 0); }
+
+/* --------------------------------------------------------------- layout --- */
+
+.jx-layout {
+  display: grid;
+  flex: 1;
+  gap: clamp(1.25rem, 3vw, 3.5rem);
+  grid-template-columns: 4.6rem minmax(0, 1fr);
+  margin-inline: auto;
+  max-width: min(94vw, 78rem);
+  min-height: 0;
+  padding-inline: clamp(1.1rem, 3.2vw, 3rem);
+  position: relative;
+  width: 100%;
+}
+
+.jx-stage {
+  display: flex;
+  min-height: 0;
+}
+
+/* ----------------------------------------------------------- journey rail - */
+
+/* Three fixed rows rather than a centred flex column: the head and the foot keep
+   their natural height and the path row absorbs whatever is left. A flex column
+   lets the path — a grid, so its rows never shrink — spill out of its own box
+   and run straight over the save/privacy notes underneath it. */
+.jx-rail {
+  align-content: center;
+  display: grid;
+  /* The path track may shrink below its content, which is what keeps the head
+     and the foot out of the dots' way; it never grows past them either, so the
+     three parts still read as one centred cluster when there is room to spare. */
+  grid-template-rows: auto minmax(0, max-content) auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.jx-rail-eyebrow {
+  color: var(--jx-primary);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  margin: 0 0 0.15rem;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+}
+
+.jx-rail-title {
+  color: var(--jx-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  margin: 0 0 clamp(0.75rem, 1.6vh, 1.5rem);
+  writing-mode: vertical-rl;
+}
+
+.jx-rail-head {
+  display: flex;
+  justify-content: center;
+  margin-bottom: clamp(0.6rem, 1.4vh, 1.25rem);
+  opacity: 0.75;
+}
+
+/* The 1..15 vertical path. #questionDots keeps its button markup and its
+   click-to-jump behaviour; only the presentation changes. */
+.jx-rail-path {
+  align-content: center;
+  display: grid;
+  gap: clamp(0.2rem, 0.7vh, 0.85rem);
+  grid-auto-rows: max-content;
+  justify-items: center;
+  min-height: 0;
+  /* Last-resort escape hatch. The dot sizes below keep all fifteen in view on
+     any viewport tall enough to show the rail, but if a zoom level or font
+     override ever pushes past that, the dots scroll instead of overlapping. */
+  overflow-y: auto;
+  position: relative;
+  scrollbar-width: none;
+}
+
+.jx-rail-path::-webkit-scrollbar {
+  display: none;
+}
+
+.jx-rail-path::before {
+  background: linear-gradient(180deg, rgba(114, 102, 246, 0.28), rgba(152, 174, 248, 0.16));
+  border-radius: 999px;
+  bottom: 0.9rem;
+  content: "";
+  left: 50%;
+  position: absolute;
+  top: 0.9rem;
+  transform: translateX(-50%);
+  width: 2px;
+  z-index: 0;
+}
+
+.jx-rail-path button {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(114, 102, 246, 0.22);
+  border-radius: 50%;
+  color: var(--jx-ink-soft);
+  display: inline-flex;
+  /* Sized from the viewport height so all fifteen nodes fit between the rail
+     head and foot on a laptop screen instead of running past them. */
+  font-size: clamp(0.58rem, 1vh, 0.68rem);
+  font-weight: 800;
+  height: clamp(1.35rem, 2.6vh, 1.75rem);
+  justify-content: center;
+  opacity: 0.82;
+  padding: 0;
+  position: relative;
+  transition:
+    transform 520ms var(--jx-spring),
+    opacity 520ms var(--jx-glide),
+    background 520ms var(--jx-glide),
+    color 520ms var(--jx-glide),
+    box-shadow 520ms var(--jx-glide);
+  width: clamp(1.35rem, 2.6vh, 1.75rem);
+  z-index: 1;
+}
+
+.jx-rail-path button:hover {
+  opacity: 0.85;
+  transform: scale(1.12);
+}
+
+.jx-rail-path button.answered {
+  background: rgba(114, 102, 246, 0.2);
+  border-color: rgba(114, 102, 246, 0.42);
+  color: var(--jx-primary);
+  font-size: 0;
+  opacity: 1;
+}
+
+.jx-rail-path button.answered::after {
+  content: "\F26E";
+  font-family: "bootstrap-icons";
+  font-size: clamp(0.55rem, 0.96vh, 0.66rem);
+}
+
+.jx-rail-path button.active {
+  animation: jxNodePulse 4.5s ease-in-out infinite;
+  background: linear-gradient(150deg, var(--jx-primary), var(--jx-primary-soft));
+  border-color: rgba(255, 255, 255, 0.85);
+  color: #fff;
+  font-size: clamp(0.54rem, 0.93vh, 0.64rem);
+  opacity: 1;
+  transform: scale(1.22);
+}
+
+.jx-rail-path button.active::after {
+  content: none;
+}
+
+@keyframes jxNodePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(114, 102, 246, 0.34), 0 8px 20px rgba(70, 70, 120, 0.16); }
+  50% { box-shadow: 0 0 0 0.42rem rgba(114, 102, 246, 0), 0 8px 20px rgba(70, 70, 120, 0.16); }
+}
+
+.jx-rail-foot {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: center;
+  margin-top: clamp(0.7rem, 1.6vh, 1.5rem);
+  text-align: center;
+}
+
+.jx-rail-save,
+.jx-rail-privacy {
+  color: var(--jx-ink-soft);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.jx-rail-save i,
+.jx-rail-privacy i {
+  display: block;
+  font-size: 0.8rem;
+  margin-bottom: 0.2rem;
+}
+
+/* --------------------------------------------------------------- chapter -- */
+
+.jx-form {
+  display: grid;
+  align-content: start;
+  gap: clamp(0.3rem, 0.85vh, 0.62rem);
+  grid-template-rows: auto auto auto auto auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.jx-chapter {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.jx-chapter-zone {
+  align-items: center;
+  animation: jxFloat 9s ease-in-out infinite;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  box-shadow: 0 10px 26px rgba(70, 70, 120, 0.08);
+  color: var(--jx-primary);
+  display: inline-flex;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  margin: 0 0 0.38rem;
+  padding: 0.32rem 0.78rem;
+  text-transform: uppercase;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.jx-chapter-title {
+  color: var(--jx-ink);
+  font-size: clamp(0.98rem, 1.45vw, 1.22rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.jx-chapter-meta {
+  align-items: baseline;
+  display: flex;
+  gap: 0.9rem;
+}
+
+.jx-step {
+  color: var(--jx-ink-soft);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.jx-count {
+  color: var(--jx-ink-soft);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.jx-percent {
+  color: var(--jx-primary);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+/* ------------------------------------------------------------ milestones -- */
+
+.jx-path {
+  display: grid;
+  gap: 0.35rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-inline: auto;
+  max-width: 38rem;
+  position: relative;
+  width: 100%;
+}
+
+.jx-path::before {
+  background: rgba(114, 102, 246, 0.14);
+  border-radius: 999px;
+  content: "";
+  height: 2px;
+  left: 12%;
+  position: absolute;
+  right: 12%;
+  top: 0.92rem;
+}
+
+.jx-milestone {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: center;
+  position: relative;
+  text-align: center;
+  transition: opacity 700ms var(--jx-glide), transform 700ms var(--jx-spring);
+  z-index: 1;
+}
+
+.jx-milestone-orb {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(114, 102, 246, 0.2);
+  border-radius: 50%;
+  box-shadow: 0 8px 20px rgba(70, 70, 120, 0.1);
+  color: var(--jx-ink-soft);
+  display: inline-flex;
+  font-size: 0.74rem;
+  height: 1.85rem;
+  justify-content: center;
+  position: relative;
+  transition:
+    background 700ms var(--jx-glide),
+    color 700ms var(--jx-glide),
+    transform 700ms var(--jx-spring),
+    box-shadow 700ms var(--jx-glide);
+  width: 1.85rem;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.jx-milestone-name {
+  color: var(--jx-ink);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+}
+
+.jx-milestone-count {
+  color: var(--jx-ink-soft);
+  font-size: 0.58rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.jx-milestone.locked {
+  opacity: 0.62;
+}
+
+.jx-milestone.active .jx-milestone-orb,
+.jx-milestone.current .jx-milestone-orb {
+  background: color-mix(in srgb, var(--zone-color) 24%, white);
+  color: color-mix(in srgb, var(--zone-color) 72%, #1d2340);
+}
+
+.jx-milestone.current {
+  transform: translateY(-0.2rem);
+}
+
+.jx-milestone.current .jx-milestone-orb {
+  animation: jxOrbBreathe 6s ease-in-out infinite;
+  box-shadow: 0 0 0 0.3rem color-mix(in srgb, var(--zone-color) 16%, transparent), 0 10px 24px rgba(70, 70, 120, 0.12);
+}
+
+.jx-milestone.complete .jx-milestone-orb {
+  background: linear-gradient(150deg, var(--zone-color), color-mix(in srgb, var(--zone-color) 55%, white));
+  color: #fff;
+}
+
+.jx-milestone.complete .jx-milestone-orb::after {
+  align-items: center;
+  background: #fff;
+  border-radius: 50%;
+  bottom: -0.15rem;
+  color: var(--zone-color);
+  content: "\F26E";
+  display: inline-flex;
+  font-family: "bootstrap-icons";
+  font-size: 0.5rem;
+  height: 0.95rem;
+  justify-content: center;
+  position: absolute;
+  right: -0.15rem;
+  width: 0.95rem;
+}
+
+@keyframes jxOrbBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+/* -------------------------------------------------------------- progress -- */
+
+.jx-progress {
+  background: rgba(114, 102, 246, 0.1);
+  border-radius: 999px;
+  height: 0.28rem;
+  margin-inline: auto;
+  max-width: 38rem;
+  overflow: hidden;
+  width: 100%;
+}
+
+.jx-progress-fill {
+  background: linear-gradient(90deg, var(--jx-lavender), var(--jx-primary), var(--jx-primary-soft));
+  border-radius: 999px;
+  box-shadow: 0 0 14px rgba(114, 102, 246, 0.4);
+  height: 100%;
+  transition: width 1100ms var(--jx-glide);
+}
+
+/* ------------------------------------------------------------------ deck -- */
+
+.jx-deck {
+  align-items: center;
+  display: grid;
+  margin-top: clamp(0.45rem, 1.5vh, 1.05rem);
+  min-height: 0;
+  place-items: center;
+  position: relative;
+}
+
+.jx-deck .game-question {
+  display: none;
+  grid-area: 1 / 1;
+  margin: 0;
+  text-align: center;
+  width: 100%;
+}
+
+.jx-deck .game-question.active {
+  animation: jxEnter 760ms var(--jx-glide) both;
+  display: block;
+}
+
+.jx-deck .game-question.is-leaving {
+  animation: jxLeave 420ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  display: block;
+  pointer-events: none;
+}
+
+@keyframes jxEnter {
+  from { filter: blur(9px); opacity: 0; transform: translateY(2.4rem) scale(0.975); }
+  to { filter: blur(0); opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes jxLeave {
+  from { filter: blur(0); opacity: 1; transform: translateY(0) scale(1); }
+  to { filter: blur(11px); opacity: 0; transform: translateY(-2.2rem) scale(0.97); }
+}
+
+/* Category pill floating above the question. */
+.jx-badge {
+  align-items: center;
+  animation: jxFloat 8s ease-in-out infinite;
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 999px;
+  box-shadow: 0 12px 28px rgba(70, 70, 120, 0.09);
+  color: color-mix(in srgb, var(--zone-color) 68%, #1d2340);
+  display: inline-flex;
+  font-size: 0.7rem;
+  font-weight: 800;
+  gap: 0.45rem;
+  letter-spacing: 0.04em;
+  margin-bottom: clamp(0.5rem, 1.5vh, 1.05rem);
+  padding: 0.45rem 0.95rem;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+.jx-badge i {
+  color: var(--zone-color);
+  font-size: 0.82rem;
+}
+
+@keyframes jxFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.3rem); }
+}
+
+/* The question is the hero. */
+.jx-question {
+  color: var(--jx-ink);
+  font-size: clamp(1.45rem, 1.7vw + 1.35vh, 2.9rem);
+  font-weight: 800;
+  letter-spacing: -0.022em;
+  line-height: 1.18;
+  margin: 0 auto clamp(0.75rem, 2vh, 1.5rem);
+  max-width: 23ch;
+  text-wrap: balance;
+}
+
+.jx-hint {
+  color: var(--jx-ink-soft);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  margin: 0 0 clamp(0.5rem, 1.4vh, 0.95rem);
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------- answer tiles -- */
+
+.jx-answers {
+  display: grid;
+  gap: clamp(0.95rem, 2.5vw, 2.25rem);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-inline: auto;
+  max-width: 60rem;
+  position: relative;
+}
+
+/* A pool of light the answers stand on - diffused, not a card. It brightens
+   once a choice is made, so the platform reacts to the selection. */
+.jx-answers::before {
+  background: radial-gradient(ellipse at 50% 50%,
+    color-mix(in srgb, var(--jx-zone, #8d8bef) 42%, #ffffff),
+    transparent 68%);
+  border-radius: 50%;
+  content: "";
+  filter: blur(44px);
+  height: 150%;
+  left: 50%;
+  opacity: 0.16;
+  pointer-events: none;
+  position: absolute;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  transition: opacity 900ms var(--jx-glide), transform 900ms var(--jx-spring);
+  width: 108%;
+  z-index: -1;
+}
+
+.jx-answers:has(input:checked)::before {
+  opacity: 0.3;
+  transform: translate(-50%, -50%) scale(1.04);
+}
+
+.jx-answers input {
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  width: 1px;
+}
+
+.jx-answers label {
+  cursor: pointer;
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  padding-top: 0.35rem;
+}
+
+.jx-hex {
+  animation: jxTileFloat 11s ease-in-out infinite;
+  display: grid;
+  filter:
+    drop-shadow(0 14px 24px rgba(70, 70, 120, 0.12))
+    drop-shadow(0 0 18px color-mix(in srgb, var(--jx-zone, #8d8bef) 12%, transparent));
+  height: clamp(5.6rem, 13.7vh, 9.8rem);
+  place-items: center;
+  position: relative;
+  transition:
+    transform 620ms var(--jx-spring),
+    filter 620ms var(--jx-glide);
+  width: 100%;
+}
+
+.jx-answers label:nth-of-type(2) .jx-hex { animation-delay: -1.6s; }
+.jx-answers label:nth-of-type(3) .jx-hex { animation-delay: -3.2s; }
+.jx-answers label:nth-of-type(4) .jx-hex { animation-delay: -4.8s; }
+.jx-answers label:nth-of-type(5) .jx-hex { animation-delay: -6.4s; }
+
+@keyframes jxTileFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.28rem); }
+}
+
+/* Border layer + frosted face, both clipped to the hexagon. */
+.jx-hex::before {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.98), color-mix(in srgb, var(--jx-zone, #8d8bef) 54%, #ffffff));
+  clip-path: var(--jx-hex);
+  content: "";
+  inset: 0;
+  position: absolute;
+  transition: background 620ms var(--jx-glide);
+}
+
+.jx-face {
+  background:
+    radial-gradient(circle at 28% 20%, rgba(255, 255, 255, 0.96), transparent 34%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.88), rgba(232, 236, 251, 0.7));
+  clip-path: var(--jx-hex);
+  inset: 2px;
+  overflow: hidden;
+  position: absolute;
+  transition: background 620ms var(--jx-glide);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+.jx-value {
+  color: var(--jx-ink);
+  font-size: clamp(1.32rem, 3.1vh, 2.05rem);
+  font-weight: 800;
+  position: relative;
+  transition: color 620ms var(--jx-glide), transform 620ms var(--jx-spring);
+  z-index: 2;
+}
+
+.jx-name {
+  color: var(--jx-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+  max-width: 8rem;
+  transition: color 620ms var(--jx-glide);
+}
+
+/* Hover — lift, glow, brighter border. */
+.jx-answers label:hover .jx-hex {
+  filter:
+    drop-shadow(0 20px 34px color-mix(in srgb, var(--jx-zone, #8d8bef) 30%, transparent))
+    drop-shadow(0 0 24px color-mix(in srgb, var(--jx-zone, #8d8bef) 26%, transparent));
+  transform: translateY(-0.35rem) scale(1.03);
+}
+
+.jx-answers label:hover .jx-hex::before {
+  background: linear-gradient(155deg, #fff, color-mix(in srgb, var(--jx-zone, #8d8bef) 70%, #ffffff));
+}
+
+.jx-answers label:hover .jx-name {
+  color: var(--jx-ink);
+}
+
+.jx-answers input:focus-visible + label .jx-hex {
+  filter: drop-shadow(0 0 0 3px rgba(114, 102, 246, 0.55)) drop-shadow(0 18px 30px rgba(114, 102, 246, 0.24));
+  transform: translateY(-0.35rem) scale(1.03);
+}
+
+/* Selected — gradient fill, strong glow, ripple + sparks. */
+.jx-answers input:checked + label .jx-hex {
+  animation: jxSelectPop 760ms var(--jx-spring) both, jxTileFloat 11s ease-in-out 760ms infinite;
+  filter:
+    drop-shadow(0 20px 34px color-mix(in srgb, var(--jx-sel-a, #7266f6) 42%, transparent))
+    drop-shadow(0 0 18px color-mix(in srgb, var(--jx-sel-b, #d58bef) 34%, transparent));
+}
+
+.jx-answers input:checked + label .jx-hex::before {
+  background: linear-gradient(155deg, #fff, color-mix(in srgb, var(--jx-sel-b, #d58bef) 90%, transparent));
+}
+
+/* Selected-answer palette per zone. Each pair is deepened from the zone hue
+   so the white numeral still clears the 3:1 large-text threshold. */
+[data-zone="openness"] { --jx-sel-a: #7266f6; --jx-sel-b: #b57cf5; }
+[data-zone="conscientiousness"] { --jx-sel-a: #4f6fdd; --jx-sel-b: #7f9df2; }
+[data-zone="extraversion"] { --jx-sel-a: #d67c45; --jx-sel-b: #eda172; }
+[data-zone="agreeableness"] { --jx-sel-a: #2f9c7d; --jx-sel-b: #5fbfa2; }
+[data-zone="neuroticism"] { --jx-sel-a: #676fa4; --jx-sel-b: #8d95bd; }
+
+.jx-answers input:checked + label .jx-face {
+  background: linear-gradient(155deg, var(--jx-sel-a, #7266f6), var(--jx-sel-b, #d58bef));
+}
+
+[data-zone="openness"] { --jx-sel-a: #7266f6; --jx-sel-b: #b57cf5; }
+[data-zone="conscientiousness"] { --jx-sel-a: #4f6fdd; --jx-sel-b: #7f9df2; }
+[data-zone="extraversion"] { --jx-sel-a: #d67c45; --jx-sel-b: #eda172; }
+[data-zone="agreeableness"] { --jx-sel-a: #2f9c7d; --jx-sel-b: #5fbfa2; }
+[data-zone="neuroticism"] { --jx-sel-a: #676fa4; --jx-sel-b: #8d95bd; }
+
+/* Bloom that pools underneath the chosen tile. */
+.jx-answers label .jx-hex::after {
+  background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--jx-sel-b, #d58bef) 85%, transparent), transparent 68%);
+  bottom: -18%;
+  content: "";
+  filter: blur(16px);
+  height: 60%;
+  left: 50%;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  transform: translateX(-50%) scale(0.7);
+  transition: opacity 620ms var(--jx-glide), transform 620ms var(--jx-spring);
+  width: 86%;
+  z-index: -1;
+}
+
+.jx-answers input:checked + label .jx-hex::after {
+  opacity: 0.72;
+  transform: translateX(-50%) scale(1);
+}
+
+.jx-answers input:checked + label .jx-value {
+  color: #fff;
+}
+
+.jx-answers input:checked + label .jx-name {
+  color: var(--jx-sel-a, var(--jx-primary));
+}
+
+@keyframes jxSelectPop {
+  0% { transform: translateY(-0.35rem) scale(1.03); }
+  45% { transform: translateY(-0.6rem) scale(1.12); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* Ripple ring that expands out of the tile on selection. */
+.jx-face::after {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.85), transparent 62%);
+  border-radius: 50%;
+  content: "";
+  height: 140%;
+  left: 50%;
+  opacity: 0;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.15);
+  width: 140%;
+}
+
+.jx-answers input:checked + label .jx-face::after {
+  animation: jxRipple 900ms var(--jx-glide) both;
+}
+
+@keyframes jxRipple {
+  0% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.15); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.25); }
+}
+
+/* Floating particles released on selection. */
+.jx-sparks {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 3;
+}
+
+.jx-sparks i {
+  background: #fff;
+  border-radius: 50%;
+  height: 0.3rem;
+  left: 50%;
+  opacity: 0;
+  position: absolute;
+  top: 50%;
+  width: 0.3rem;
+}
+
+.jx-answers input:checked + label .jx-sparks i {
+  animation: jxSpark 1100ms var(--jx-glide) both;
+}
+
+.jx-sparks i:nth-child(1) { --sx: -2.6rem; --sy: -2.2rem; animation-delay: 0ms; }
+.jx-sparks i:nth-child(2) { --sx: 2.4rem; --sy: -2.4rem; animation-delay: 60ms; }
+.jx-sparks i:nth-child(3) { --sx: 2.8rem; --sy: 1.6rem; animation-delay: 120ms; }
+.jx-sparks i:nth-child(4) { --sx: -2.2rem; --sy: 2.4rem; animation-delay: 90ms; }
+.jx-sparks i:nth-child(5) { --sx: 0.4rem; --sy: -3rem; animation-delay: 150ms; }
+.jx-sparks i:nth-child(6) { --sx: -0.6rem; --sy: 2.9rem; animation-delay: 30ms; }
+
+@keyframes jxSpark {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  25% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(0.2); }
+}
+
+/* Tiles arrive just after the question settles, left to right. */
+.jx-deck .game-question.active .jx-answers label {
+  animation: jxTileIn 620ms var(--jx-spring) both;
+}
+
+.jx-deck .game-question.active .jx-answers label:nth-of-type(1) { animation-delay: 150ms; }
+.jx-deck .game-question.active .jx-answers label:nth-of-type(2) { animation-delay: 215ms; }
+.jx-deck .game-question.active .jx-answers label:nth-of-type(3) { animation-delay: 280ms; }
+.jx-deck .game-question.active .jx-answers label:nth-of-type(4) { animation-delay: 345ms; }
+.jx-deck .game-question.active .jx-answers label:nth-of-type(5) { animation-delay: 410ms; }
+
+@keyframes jxTileIn {
+  from { opacity: 0; transform: translate3d(0, 1.1rem, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* -------------------------------------------------------------- controls -- */
+
+.jx-controls {
+  align-items: center;
+  display: flex;
+  gap: 1.75rem;
+  justify-content: space-between;
+  margin-top: clamp(0.9rem, 2.8vh, 2.1rem);
+}
+
+.jx-whispers {
+  display: grid;
+  gap: 0.15rem;
+  text-align: center;
+}
+
+.jx-whisper {
+  color: var(--jx-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.jx-whisper-sub {
+  color: var(--jx-ink-soft);
+  font-size: 0.68rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.jx-btn {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 0.8rem;
+  font-weight: 700;
+  gap: 0.5rem;
+  padding: 0.82rem 1.7rem;
+  transition:
+    transform 520ms var(--jx-spring),
+    box-shadow 520ms var(--jx-glide),
+    background 520ms var(--jx-glide),
+    opacity 320ms var(--jx-glide);
+}
+
+.jx-btn-ghost {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(114, 102, 246, 0.2);
+  color: var(--jx-ink);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.jx-btn-ghost:hover:not(:disabled) {
+  color: var(--jx-ink);
+  transform: translateX(-0.2rem);
+}
+
+.jx-btn-ghost:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+.jx-btn-primary {
+  animation: jxBreathe 5.5s ease-in-out infinite;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 46%),
+    linear-gradient(135deg, var(--jx-primary), var(--jx-primary-soft));
+  box-shadow: 0 14px 30px rgba(114, 102, 246, 0.28);
+  color: #fff;
+  overflow: hidden;
+  position: relative;
+}
+
+.jx-btn-primary:hover:not(:disabled) {
+  animation: none;
+  box-shadow: 0 20px 40px rgba(114, 102, 246, 0.4);
+  transform: translateY(-0.15rem) scale(1.03);
+}
+
+.jx-btn-primary:disabled {
+  animation: none;
+  opacity: 0.6;
+}
+
+.jx-shell.is-turning #nextStep {
+  animation: jxPulseOnce 900ms var(--jx-spring) 1;
+}
+
+@keyframes jxPulseOnce {
+  0% { box-shadow: 0 14px 30px rgba(114, 102, 246, 0.28); transform: scale(1); }
+  40% { box-shadow: 0 20px 44px rgba(114, 102, 246, 0.46); transform: scale(1.055); }
+  100% { box-shadow: 0 14px 30px rgba(114, 102, 246, 0.28); transform: scale(1); }
+}
+
+@keyframes jxBreathe {
+  0%, 100% { box-shadow: 0 14px 30px rgba(114, 102, 246, 0.28); transform: scale(1); }
+  50% { box-shadow: 0 16px 36px rgba(114, 102, 246, 0.36); transform: scale(1.015); }
+}
+
+/* ------------------------------------------------------------ responsive -- */
+
+
+/* ------------------------------------------------- short viewport tiers --- */
+/* The screen must never scroll, so the fixed chrome sheds weight before the
+   question and the answer tiles do. */
+
+@media (max-height: 820px) {
+  .jx-rail-head,
+  .jx-rail-foot {
+    display: none;
+  }
+}
+
+@media (max-height: 700px) {
+  .jx-milestone-name {
+    display: none;
+  }
+
+  .jx-milestone-orb {
+    font-size: 0.72rem;
+    height: 1.75rem;
+    width: 1.75rem;
+  }
+
+  .jx-chapter-title {
+    font-size: 1.02rem;
+  }
+
+  .jx-chapter-zone {
+    margin-bottom: 0.35rem;
+    padding: 0.3rem 0.7rem;
+  }
+
+  .jx-badge {
+    font-size: 0.64rem;
+    padding: 0.32rem 0.75rem;
+  }
+
+  .jx-hint {
+    font-size: 0.6rem;
+  }
+
+  .jx-name {
+    font-size: 0.64rem;
+  }
+
+  .jx-btn {
+    padding: 0.55rem 1.1rem;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .jx-layout {
+    grid-template-columns: 3.2rem minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .jx-rail-eyebrow,
+  .jx-rail-title,
+  .jx-rail-foot {
+    display: none;
+  }
+
+}
+
+@media (max-width: 767.98px) {
+  /* Phones get their natural scroll back: the viewport is too short to hold the
+     journey without clipping, and clipped content would be unreachable. The
+     body.assessment-page prefix is required — styles.css pins the shell to
+     100dvh at that specificity, which otherwise wins here. */
+  body.assessment-page .jx-shell {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .jx-layout {
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .jx-form {
+    grid-template-rows: none;
+  }
+
+  /* Let the deck take the height it needs instead of being squeezed into a
+     fixed row, which pushed the tile labels under the Continue button. */
+  .jx-stage {
+    display: block;
+  }
+
+  /* Plain flow on phones so the deck is exactly as tall as its question. */
+  .jx-deck {
+    display: block;
+    min-height: auto;
+    position: relative;
+  }
+
+  .jx-deck .game-question.is-leaving {
+    inset: 0 0 auto;
+    position: absolute;
+    width: 100%;
+  }
+
+  .jx-rail {
+    overflow: visible;
+  }
+
+  .jx-rail-path {
+    grid-auto-flow: column;
+    gap: 0.4rem;
+    overflow-x: auto;
+    padding-bottom: 0.3rem;
+  }
+
+  .jx-rail-path::before {
+    bottom: auto;
+    height: 2px;
+    left: 0.9rem;
+    right: 0.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: auto;
+  }
+
+  .jx-answers {
+    gap: 0.4rem;
+  }
+
+  .jx-hex {
+    height: 4.2rem;
+  }
+
+  .jx-value {
+    font-size: 1.1rem;
+  }
+
+  .jx-name {
+    font-size: 0.55rem;
+  }
+
+  .jx-milestone-name {
+    display: none;
+  }
+
+  .jx-controls {
+    flex-wrap: wrap;
+  }
+
+  .jx-whispers {
+    order: 3;
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .jx-answers {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .jx-hex {
+    height: 3.4rem;
+  }
+}
+
+/* --------------------------------------------------------- reduced motion - */
+
+@media (prefers-reduced-motion: reduce) {
+  .jx-mesh,
+  .jx-clouds,
+  .jx-orbs,
+  .jx-zone-glow {
+    transition: none !important;
+  }
+
+  .jx-mesh span,
+  .jx-clouds span,
+  .jx-orbs span,
+  .jx-particles i,
+  .jx-spotlight,
+  .jx-veil,
+  .jx-rays,
+  .jx-zone-glow,
+  .jx-hex,
+  .jx-badge,
+  .jx-btn-primary,
+  .jx-rail-path button.active,
+  .jx-milestone.current .jx-milestone-orb,
+  .jx-deck .game-question.active .jx-answers label,
+  .jx-answers input:checked + label .jx-hex,
+  .jx-answers input:checked + label .jx-face::after,
+  .jx-answers input:checked + label .jx-sparks i,
+  .jx-answers::before,
+  .jx-shell.is-turning #nextStep {
+    animation: none !important;
+  }
+
+  .jx-deck .game-question.active,
+  .jx-deck .game-question.is-leaving {
+    animation-duration: 1ms !important;
+  }
+}
+
+/* Last-resort guard — if a window is so short that even the compressed journey
+   cannot fit, scroll rather than hide anything. */
+@media (max-height: 560px) {
+  /* body.assessment-page prefix required: styles.css pins the shell to 100dvh
+     at that specificity, so a bare .jx-shell rule here never applied and the
+     journey stayed clipped instead of scrolling. */
+  body.assessment-page .jx-shell {
+    height: auto;
+    min-height: 0;
+  }
+
+  .jx-layout {
+    flex: 0 0 auto;
+  }
+
+  .jx-form {
+    grid-template-rows: none;
+  }
+
+  .jx-stage {
+    display: block;
+  }
+
+  .jx-deck {
+    display: block;
+    min-height: auto;
+    position: relative;
+  }
+
+  .jx-deck .game-question.is-leaving {
+    inset: 0 0 auto;
+    position: absolute;
+    width: 100%;
+  }
+}
+
+/* ========================================================================
+   Composition pass
+   ------------------------------------------------------------------------
+   Keeps the same IDs and markup, but makes the assessment read as one
+   centered cinematic sequence: progress, chip, question, answers, controls.
+   ===================================================================== */
+
+.jx-layout {
+  max-width: min(94vw, 82rem);
+  transform: translateX(-1.4rem);
+}
+
+/* The deck row takes every leftover pixel instead of the whole form being
+   centred around it. Centring made the chapter header and the controls jump
+   each time the next question was a different number of lines tall, and once
+   the form outgrew the stage it bled past both ends — the header disappearing
+   under the sticky navbar and the buttons off the bottom. */
+.jx-form {
+  align-content: stretch;
+  gap: clamp(0.58rem, 1.45vh, 1.05rem);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  padding-top: clamp(0.2rem, 1vh, 0.75rem);
+  scroll-margin-top: 5rem;
+}
+
+.jx-chapter {
+  align-items: start;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(10rem, 1fr) auto minmax(10rem, 1fr);
+}
+
+.jx-chapter > div:first-child {
+  grid-column: 1;
+}
+
+.jx-chapter::after {
+  content: "";
+  grid-column: 2;
+}
+
+.jx-chapter-meta {
+  grid-column: 3;
+  justify-content: end;
+}
+
+.jx-path,
+.jx-progress {
+  max-width: min(42rem, 64vw);
+}
+
+.jx-milestones {
+  margin-top: -0.2rem;
+}
+
+.jx-deck {
+  /* safe centring: a card taller than the row aligns to the top instead of
+     having its badge and question clipped off the top edge. */
+  align-items: safe center;
+  margin-top: clamp(0.15rem, 0.6vh, 0.45rem);
+  min-height: 0;
+  /* The active and the outgoing card share grid cell 1/1, so without this the
+     deck grows to whichever is taller mid-transition and shoves the rest of the
+     column around for the length of the page turn. */
+  overflow: hidden;
+}
+
+.jx-badge {
+  margin-bottom: clamp(0.5rem, 1.1vh, 0.85rem);
+}
+
+.jx-question {
+  font-size: clamp(1.7rem, 1.9vw + 1.55vh, 3.12rem);
+  line-height: 1.14;
+  margin-bottom: clamp(0.72rem, 1.45vh, 1.15rem);
+  max-width: 22ch;
+  position: relative;
+  text-shadow: 0 2px 18px rgba(255, 255, 255, 0.58);
+}
+
+.jx-hint {
+  margin-bottom: clamp(0.6rem, 1.7vh, 1.2rem);
+}
+
+.jx-answers {
+  gap: clamp(1.15rem, 3.15vw, 3.1rem);
+  max-width: min(64rem, 80vw);
+}
+
+.jx-hex {
+  height: clamp(6.1rem, 14.6vh, 10.4rem);
+}
+
+.jx-controls {
+  align-items: center;
+  display: grid;
+  gap: 1.15rem;
+  grid-template-columns: 10rem minmax(14rem, 1fr) 10rem;
+  margin-top: clamp(0.6rem, 1.4vh, 1.2rem);
+}
+
+.jx-controls .jx-btn-ghost {
+  justify-self: start;
+}
+
+.jx-controls .jx-btn-primary {
+  justify-self: end;
+}
+
+.jx-whispers {
+  justify-self: center;
+}
+
+@media (max-width: 991.98px) {
+  .jx-layout {
+    transform: none;
+  }
+
+  .jx-chapter {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .jx-chapter > div:first-child,
+  .jx-chapter-meta {
+    grid-column: 1;
+    justify-content: center;
+  }
+
+  .jx-chapter::after {
+    content: none;
+  }
+
+  .jx-path,
+  .jx-progress,
+  .jx-answers {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .jx-form {
+    align-content: start;
+    grid-template-rows: none;
+  }
+
+  .jx-deck {
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .jx-controls {
+    display: flex;
+  }
+}
+
+/* Same release as the max-height: 560px guard above, restated after the
+   composition pass so the stretched deck row does not win over it. */
+@media (max-height: 560px) {
+  .jx-form {
+    align-content: start;
+    grid-template-rows: none;
+  }
+
+  .jx-deck {
+    min-height: 0;
+    overflow: visible;
+  }
+}
