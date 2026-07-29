@@ -5,5 +5,4 @@ __pycache__/
 *.db
 *.log
 *.pkl
-!personality_model.pkl
 instance/
