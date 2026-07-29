@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="TraitTracker logo">
+  <defs>
+    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d6efd" />
+      <stop offset="100%" stop-color="#20c997" />
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="208" height="208" rx="44" fill="#ffffff" />
+  <circle cx="120" cy="120" r="72" fill="url(#logoGradient)" />
+  <path d="M97 86c13-18 43-24 61-9 14 12 15 36 2 50-17 18-47 24-65 10-16-12-17-38-2-51Z" fill="#ffffff" opacity="0.92" />
+  <path d="M84 128c13 10 26 16 41 16 16 0 29-6 41-17" stroke="#0f172a" stroke-width="10" stroke-linecap="round" fill="none" />
+  <path d="M95 92c10-12 23-18 37-18 19 0 33 10 42 29" stroke="#ffffff" stroke-width="10" stroke-linecap="round" fill="none" opacity="0.95" />
+  <circle cx="120" cy="120" r="12" fill="#0f172a" />
+  <text x="120" y="214" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#0f172a">TraitTracker</text>
+</svg>

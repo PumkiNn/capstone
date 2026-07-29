@@ -236,8 +236,8 @@ document.addEventListener("DOMContentLoaded", () => {
       };
 
       drawPageBackground();
-      const logo = await imageAsDataUrl("assets/images/traittracker-logo-hd.png");
-      doc.addImage(logo, "PNG", margin, 13, 20, 15);
+      const logo = await imageAsDataUrl("assets/images/traittracker-logo-hd.svg");
+      doc.addImage(logo, "SVG", margin, 13, 20, 15);
       doc.setFont("helvetica", "bold");
       doc.setFontSize(20);
       doc.setTextColor(...teal);
