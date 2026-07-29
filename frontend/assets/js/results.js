@@ -125,6 +125,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
 
+  const setButtonMessage = (button, html, delay = 1800) => {
+    if (!button) return;
+    const original = button.innerHTML;
+    button.innerHTML = html;
+    setTimeout(() => {
+      button.innerHTML = original;
+    }, delay);
+  };
+
   const downloadPdf = async () => {
     if (!window.jspdf?.jsPDF) {
       TraitTracker.showToast("The PDF library could not be loaded. Please try again.", "danger");
@@ -138,67 +147,152 @@ document.addEventListener("DOMContentLoaded", () => {
       const doc = new jsPDF({ unit: "mm", format: "a4" });
       const pageWidth = doc.internal.pageSize.getWidth();
       const pageHeight = doc.internal.pageSize.getHeight();
-      const margin = 16;
-      let y = 18;
+      const margin = 18;
+      const usableWidth = pageWidth - margin * 2;
+      let y = 0;
+      const accent = [114, 102, 246];
+      const teal = [44, 74, 71];
+      const muted = [86, 101, 110];
+      const pale = [244, 247, 255];
       const ensureSpace = (height) => {
-        if (y + height <= pageHeight - 16) return;
+        if (y + height <= pageHeight - margin) return;
+        addFooter();
         doc.addPage();
-        y = 18;
+        drawPageBackground();
+        y = 24;
       };
-      const addHeading = (text, size = 15) => {
-        ensureSpace(12);
+      const drawPageBackground = () => {
+        doc.setFillColor(252, 253, 255);
+        doc.rect(0, 0, pageWidth, pageHeight, "F");
+        doc.setFillColor(243, 239, 255);
+        doc.circle(pageWidth - 16, 18, 34, "F");
+        doc.setFillColor(235, 252, 248);
+        doc.circle(0, pageHeight - 20, 38, "F");
+      };
+      const addFooter = () => {
+        const page = doc.internal.getNumberOfPages();
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.setTextColor(120, 128, 140);
+        doc.text("TraitTracker personality report", margin, pageHeight - 9);
+        doc.text(String(page), pageWidth - margin, pageHeight - 9, { align: "right" });
+      };
+      const addHeading = (text, size = 13) => {
+        ensureSpace(10);
         doc.setFont("helvetica", "bold");
         doc.setFontSize(size);
-        doc.setTextColor(44, 74, 71);
+        doc.setTextColor(...teal);
         doc.text(text, margin, y);
-        y += 8;
+        y += 7;
       };
-      const addParagraph = (text) => {
+      const addParagraph = (text, width = usableWidth) => {
         doc.setFont("helvetica", "normal");
-        doc.setFontSize(10);
-        doc.setTextColor(73, 94, 91);
-        const lines = doc.splitTextToSize(text, pageWidth - margin * 2);
-        ensureSpace(lines.length * 5 + 3);
+        doc.setFontSize(9.5);
+        doc.setTextColor(...muted);
+        const lines = doc.splitTextToSize(text, width);
+        ensureSpace(lines.length * 5 + 4);
         doc.text(lines, margin, y);
-        y += lines.length * 5 + 4;
+        y += lines.length * 4.8 + 5;
       };
-      const logo = await imageAsDataUrl("assets/images/traittracker-logo-hd.png");
-      doc.addImage(logo, "PNG", margin, 10, 24, 18);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(22);
-      doc.setTextColor(44, 74, 71);
-      doc.text("TraitTracker Personality Report", 44, 21);
-      doc.setFontSize(9);
-      doc.setFont("helvetica", "normal");
-      doc.text(`Prepared for ${user.name || user.email} on ${new Date().toLocaleDateString()}`, 44, 27);
-      y = 38;
-      addHeading(`Dominant trait: ${TraitTracker.traitLabels[dominant]}`, 17);
-      addParagraph(report.narrative);
-      addHeading("Big Five scores");
-      TraitTracker.traits.forEach((trait) => {
+      const addCard = (x, top, width, height, title, bodyLines) => {
+        doc.setFillColor(...pale);
+        doc.setDrawColor(222, 226, 245);
+        doc.roundedRect(x, top, width, height, 4, 4, "FD");
         doc.setFont("helvetica", "bold");
-        doc.setTextColor(44, 74, 71);
-        doc.text(`${TraitTracker.traitLabels[trait]}: ${scores[trait]}%`, margin, y);
+        doc.setFontSize(10);
+        doc.setTextColor(...teal);
+        doc.text(title, x + 6, top + 9);
         doc.setFont("helvetica", "normal");
-        doc.text(TraitTracker.scoreBand(scores[trait]), 92, y);
-        y += 6;
-      });
-      ensureSpace(74);
-      doc.addImage(TraitTracker.qs("#resultRadar").toDataURL("image/png", 1), "PNG", margin, y, 82, 68);
-      doc.addImage(TraitTracker.qs("#comparisonChart").toDataURL("image/png", 1), "PNG", 110, y, 82, 68);
-      y += 76;
-      addHeading("Strengths");
-      addParagraph(report.strengths.map((item) => `- ${item}`).join("\n"));
-      addHeading("Growth areas");
-      addParagraph(report.growth.map((item) => `- ${item}`).join("\n"));
+        doc.setFontSize(8.5);
+        doc.setTextColor(...muted);
+        bodyLines.forEach((line, index) => doc.text(line, x + 6, top + 17 + index * 5));
+      };
+      const addScoreTable = () => {
+        ensureSpace(64);
+        addHeading("Big Five score summary");
+        const tableTop = y;
+        doc.setFillColor(247, 249, 255);
+        doc.setDrawColor(220, 226, 246);
+        doc.roundedRect(margin, tableTop, usableWidth, 48, 3, 3, "FD");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.5);
+        doc.setTextColor(...muted);
+        doc.text("Trait", margin + 6, tableTop + 8);
+        doc.text("Score", margin + 88, tableTop + 8);
+        doc.text("Range", margin + 120, tableTop + 8);
+        TraitTracker.traits.forEach((trait, index) => {
+          const rowY = tableTop + 16 + index * 6;
+          doc.setFont("helvetica", "normal");
+          doc.setTextColor(...teal);
+          doc.text(TraitTracker.traitLabels[trait], margin + 6, rowY);
+          doc.text(`${scores[trait]}%`, margin + 88, rowY);
+          doc.text(TraitTracker.scoreBand(scores[trait]), margin + 120, rowY);
+          doc.setFillColor(...accent);
+          doc.rect(margin + 150, rowY - 3.2, (scores[trait] / 100) * 32, 2.3, "F");
+          doc.setDrawColor(224, 228, 244);
+          doc.rect(margin + 150, rowY - 3.2, 32, 2.3);
+        });
+        y = tableTop + 58;
+      };
+
+      drawPageBackground();
+      const logo = await imageAsDataUrl("assets/images/traittracker-logo-hd.png");
+      doc.addImage(logo, "PNG", margin, 13, 20, 15);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(20);
+      doc.setTextColor(...teal);
+      doc.text("TraitTracker Report", 42, 21);
+      doc.setFontSize(8.5);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(...muted);
+      doc.text(`Prepared for ${user.name || user.email}`, 42, 27);
+      doc.text(new Date().toLocaleDateString(), pageWidth - margin, 21, { align: "right" });
+      y = 42;
+
+      doc.setFillColor(244, 239, 255);
+      doc.setDrawColor(218, 207, 255);
+      doc.roundedRect(margin, y, usableWidth, 34, 5, 5, "FD");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(17);
+      doc.setTextColor(...accent);
+      doc.text(`${TraitTracker.traitLabels[dominant]} ${scores[dominant]}%`, margin + 8, y + 13);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(...teal);
+      doc.text("Dominant trait", margin + 8, y + 23);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(24);
+      doc.text(`${Math.round(TraitTracker.traits.reduce((sum, trait) => sum + scores[trait], 0) / TraitTracker.traits.length)}%`, pageWidth - margin - 10, y + 19, { align: "right" });
+      y += 46;
+
+      addHeading("Overview");
+      addParagraph(report.narrative);
+      addScoreTable();
+
+      ensureSpace(82);
+      addHeading("Visual profile");
+      const chartY = y;
+      addCard(margin, chartY, 82, 72, "Trait profile shape", []);
+      addCard(margin + 92, chartY, 82, 72, "Score overview", []);
+      doc.addImage(TraitTracker.qs("#resultRadar").toDataURL("image/png", 1), "PNG", margin + 7, chartY + 14, 68, 50);
+      doc.addImage(TraitTracker.qs("#comparisonChart").toDataURL("image/png", 1), "PNG", margin + 99, chartY + 14, 68, 50);
+      y = chartY + 82;
+
+      ensureSpace(54);
+      const listTop = y;
+      addCard(margin, listTop, 82, 42, "Strengths", report.strengths.map((item) => `- ${item}`));
+      addCard(margin + 92, listTop, 82, 42, "Growth areas", report.growth.map((item) => `- ${item}`));
+      y = listTop + 52;
+
       addHeading("Interpretation notes");
       TraitTracker.traits.forEach((trait) => addParagraph(`${TraitTracker.traitLabels[trait]} (${scores[trait]}%, ${TraitTracker.scoreBand(scores[trait])}): ${traitInterpretations[trait][TraitTracker.scoreBand(scores[trait])]}`));
       addHeading("Responsible use");
       addParagraph("TraitTracker describes patterns in survey responses. It is not a clinical diagnosis or a measure of ability. Results should support reflection rather than make decisions on a person's behalf.");
+      addFooter();
       doc.save(`TraitTracker-${TraitTracker.sanitize(user.name || "report").replace(/\s+/g, "-")}.pdf`);
-      TraitTracker.showToast("Your PDF report has been downloaded.", "success");
+      setButtonMessage(button, '<i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Downloaded');
     } catch {
-      TraitTracker.showToast("The PDF could not be created. Please try again.", "danger");
+      setButtonMessage(button, '<i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>Try again');
     } finally {
       button.disabled = false;
       button.removeAttribute("aria-busy");
@@ -207,15 +301,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
   TraitTracker.qs("#downloadReport")?.addEventListener("click", downloadPdf);
   TraitTracker.qs("#shareResults")?.addEventListener("click", async () => {
+    const button = TraitTracker.qs("#shareResults");
     const text = `My TraitTracker result: ${TraitTracker.traitLabels[dominant]} is my strongest trait at ${scores[dominant]}%.`;
+    const shareData = { title: "TraitTracker Results", text, url: window.location.href };
     try {
-      if (navigator.share) await navigator.share({ title: "TraitTracker Results", text });
+      if (navigator.share && navigator.canShare?.(shareData)) {
+        await navigator.share(shareData);
+        setButtonMessage(button, '<i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Shared');
+      }
       else {
-        await navigator.clipboard.writeText(text);
-        TraitTracker.showToast("Share summary copied to clipboard.", "success");
+        await navigator.clipboard.writeText(`${text} ${window.location.href}`);
+        setButtonMessage(button, '<i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Copied');
       }
     } catch (error) {
-      if (error.name !== "AbortError") TraitTracker.showToast("Results could not be shared.", "warning");
+      if (error.name !== "AbortError") {
+        try {
+          await navigator.clipboard.writeText(`${text} ${window.location.href}`);
+          setButtonMessage(button, '<i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Copied');
+        } catch {
+          setButtonMessage(button, '<i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>Copy failed');
+        }
+      }
     }
   });
 
