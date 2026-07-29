@@ -280,6 +280,14 @@ FRONTEND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fronten
 def home():
     return send_from_directory(FRONTEND_DIR, "index.html")
 
+@app.route("/favicon.ico", methods=["GET"])
+def favicon():
+    return send_from_directory(
+        os.path.join(FRONTEND_DIR, "assets", "images"),
+        "traittracker-logo-hd.png",
+        mimetype="image/png"
+    )
+
 @app.route("/assets/<path:filename>", methods=["GET"])
 def frontend_assets(filename):
     return send_from_directory(os.path.join(FRONTEND_DIR, "assets"), filename)

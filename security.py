@@ -128,7 +128,7 @@ def secure_headers(response):
         "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
         "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
         "font-src 'self' https://cdn.jsdelivr.net data:; "
-        "img-src 'self' data: https://images.unsplash.com; "
+        "img-src 'self' data: blob: https://images.unsplash.com https://drive.google.com https://*.googleusercontent.com; "
         "mask-src 'self'; "
         "connect-src 'self'; "
         "frame-ancestors 'none'; "
