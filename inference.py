@@ -1,3 +1,7 @@
+import os
+import re
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 import joblib
@@ -5,6 +9,10 @@ import numpy as np
 import pandas as pd
 
 MODEL_PATH = Path(__file__).resolve().with_name("personality_model.pkl")
+MODEL_FILE_ID = "1bG2HggwyiMZax3752xFOdCEr5zcSTmUu"
+DEFAULT_MODEL_URL = f"https://drive.google.com/uc?export=download&id={MODEL_FILE_ID}"
+MODEL_URL = os.environ.get("MODEL_URL", DEFAULT_MODEL_URL)
+MIN_MODEL_SIZE_BYTES = 1024 * 1024
 FEATURE_NAMES = [
     "OPN1", "OPN2", "OPN3",
     "CSN1", "CSN2", "CSN3",
@@ -30,11 +38,65 @@ CLASS_TO_TRAIT = {
 _model = None
 
 
+def model_file_is_usable():
+    if not MODEL_PATH.exists() or MODEL_PATH.stat().st_size < MIN_MODEL_SIZE_BYTES:
+        return False
+    with MODEL_PATH.open("rb") as model_file:
+        return not model_file.read(64).startswith(b"version https://git-lfs.github.com")
+
+
+def google_drive_confirm_token(response):
+    html = response.read().decode("utf-8", errors="ignore")
+    match = re.search(r"confirm=([0-9A-Za-z_]+)", html)
+    return match.group(1) if match else None
+
+
+def download_model_from_drive():
+    if not MODEL_URL:
+        return False
+
+    temp_path = MODEL_PATH.with_suffix(".download")
+    request = urllib.request.Request(MODEL_URL, headers={"User-Agent": "TraitTracker/1.0"})
+    response = urllib.request.urlopen(request, timeout=60)
+    content_type = response.headers.get("Content-Type", "")
+    content_disposition = response.headers.get("Content-Disposition", "")
+
+    if "text/html" in content_type and "attachment" not in content_disposition:
+        token = google_drive_confirm_token(response)
+        if not token:
+            return False
+        parsed_url = urllib.parse.urlparse(MODEL_URL)
+        params = dict(urllib.parse.parse_qsl(parsed_url.query))
+        params["confirm"] = token
+        confirmed_url = urllib.parse.urlunparse(parsed_url._replace(query=urllib.parse.urlencode(params)))
+        request = urllib.request.Request(confirmed_url, headers={"User-Agent": "TraitTracker/1.0"})
+        response = urllib.request.urlopen(request, timeout=60)
+
+    with temp_path.open("wb") as file:
+        while True:
+            chunk = response.read(1024 * 1024)
+            if not chunk:
+                break
+            file.write(chunk)
+
+    if temp_path.stat().st_size < MIN_MODEL_SIZE_BYTES:
+        temp_path.unlink(missing_ok=True)
+        return False
+
+    temp_path.replace(MODEL_PATH)
+    return True
+
+
 def load_ml_model():
     global _model
     if _model is not None:
         return _model
-    if not MODEL_PATH.exists():
+    if not model_file_is_usable():
+        try:
+            download_model_from_drive()
+        except (OSError, urllib.error.URLError):
+            return None
+    if not model_file_is_usable():
         return None
     _model = joblib.load(MODEL_PATH)
     return _model
@@ -99,6 +161,7 @@ def get_model_status():
         return {
             "loaded": False,
             "model_file": str(MODEL_PATH),
+            "model_url_configured": bool(MODEL_URL),
             "mode": "fallback_scoring",
         }
     return {
