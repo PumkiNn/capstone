@@ -138,6 +138,13 @@ def model_info():
         "model": inference.get_model_status()
     }), 200
 
+@app.route('/api/model-status', methods=['GET'])
+def model_status():
+    return jsonify({
+        "status": "success",
+        "model": inference.get_model_status()
+    }), 200
+
 @app.route('/api/dashboard/<user_id>', methods=['GET'])
 @login_required
 def get_dashboard(user_id):
